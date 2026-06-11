@@ -114,6 +114,7 @@
 <nav>
   <button data-tab="decision" class="active">✍️ 记决策</button>
   <button data-tab="note">🔍 研究笔记</button>
+  <button data-tab="market">📈 市场</button>
   <button data-tab="calendar">📅 日历</button>
   <button data-tab="history">📚 历史</button>
   <button data-tab="review">📊 复盘</button>
@@ -253,6 +254,15 @@
   </div>
 </section>
 
+<!-- ============ 市场 ============ -->
+<section class="panel" id="panel-market">
+  <div class="toolbar">
+    <span id="mktDate" style="font-size:14px;color:var(--muted)"></span>
+    <button class="btn small ghost" style="margin-left:auto" onclick="loadMarket(true)">🔄 刷新</button>
+  </div>
+  <div id="mktBody"><div class="empty">需要先在「☁️ 同步」页配置令牌，市场数据存放在你的私有数据仓库中，每晚自动更新。</div></div>
+</section>
+
 <!-- ============ 日历 ============ -->
 <section class="panel" id="panel-calendar">
   <div class="card">
@@ -344,6 +354,8 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   if(b.dataset.tab==='review')renderReview();
   if(b.dataset.tab==='calendar')renderCal();
   if(b.dataset.tab==='sync')initSyncPanel();
+  if(b.dataset.tab==='market')loadMarket(false);
+  if(b.dataset.tab==='decision')prefillSnapshot();
 });
 function gotoSync(){document.querySelector('nav button[data-tab=sync]').click();}
 
@@ -767,6 +779,90 @@ async function syncNow(manual){
     if(manual)setStatus('❌ '+e.message);
   }finally{syncing=false;}
 }
+/* ============================================================
+   📈 市场数据（来自私有仓库 market/latest.json，每晚 Actions 自动更新）
+============================================================ */
+const K_MKT='tj_market';
+const pc=v=>v==null?'<span style="color:var(--muted)">—</span>':
+  `<span style="color:${v>0?'var(--accent)':v<0?'var(--green)':'#888'}">${v>0?'+':''}${(+v).toFixed(2)}%</span>`;
+async function loadMarket(force){
+  const cached=JSON.parse(localStorage.getItem(K_MKT)||'null');
+  if(cached)renderMarket(cached);
+  if(!cfg()){return;}
+  if(cached&&!force&&cached._fetchedAt&&Date.now()-cached._fetchedAt<30*60*1000)return;
+  try{
+    document.getElementById('mktDate').textContent='正在加载…';
+    const c=cfg();
+    const r=await gh(`/repos/${c.user}/${c.repo}/contents/market/latest.json`);
+    if(r.status===404){document.getElementById('mktDate').textContent='数据还没生成（每晚约21:40自动抓取）';return;}
+    const data=JSON.parse(b64d(r.json.content));
+    data._fetchedAt=Date.now();
+    localStorage.setItem(K_MKT,JSON.stringify(data));
+    renderMarket(data); prefillSnapshot();
+  }catch(e){document.getElementById('mktDate').textContent='加载失败：'+e.message;}
+}
+let mktFilter='',mktSearch='';
+function renderMarket(d){
+  document.getElementById('mktDate').textContent=`交易日 ${d.tradeDate} ｜ 数据更新于 ${d.updated}`;
+  const el=document.getElementById('mktBody');
+  const rates=d.rates?`
+    <div class="stats">
+      <div class="stat"><div class="num">${d.rates.y10??'—'}</div><div class="lab">10Y 国债 %</div></div>
+      <div class="stat"><div class="num" style="font-size:20px">${d.rates.y2??'—'}</div><div class="lab">2Y %</div></div>
+      <div class="stat"><div class="num" style="font-size:20px">${d.rates.y5??'—'}</div><div class="lab">5Y %</div></div>
+      <div class="stat"><div class="num" style="font-size:20px">${d.rates.y30??'—'}</div><div class="lab">30Y %</div></div>
+    </div>`:'';
+  const idx=(d.indices||[]).map(i=>`<div class="stat"><div class="num" style="font-size:18px">${i.close}</div>
+    <div class="lab">${esc(i.name)} ${pc(i.pct)}</div></div>`).join('');
+  const maxAbs=Math.max(0.1,...(d.industries||[]).map(x=>Math.abs(x[1])));
+  const ind=(d.industries||[]).map(([n,p])=>{
+    const w=Math.abs(p)/maxAbs*50;
+    const bar=p>=0
+      ?`<div style="display:inline-block;width:${w}%;height:10px;background:var(--accent);opacity:.75;border-radius:3px;margin-left:50%"></div>`
+      :`<div style="display:inline-block;width:${w}%;height:10px;background:var(--green);opacity:.75;border-radius:3px;margin-left:${50-w}%"></div>`;
+    return `<div style="display:grid;grid-template-columns:88px 1fr 64px;gap:8px;align-items:center;font-size:13px;padding:2px 0">
+      <span>${esc(n)}</span><div>${bar}</div><span style="text-align:right">${pc(p)}</span></div>`;
+  }).join('');
+  const types=[...new Set((d.funds||[]).map(f=>f.wtype).filter(Boolean))];
+  const funds=(d.funds||[]).filter(f=>(!mktFilter||f.wtype===mktFilter)&&
+    (!mktSearch||(f.name+f.code).toLowerCase().includes(mktSearch)));
+  el.innerHTML=`
+    ${rates}
+    <div class="stats">${idx}</div>
+    <div class="card"><h2>申万一级行业（${esc(d.industriesSrc||'')}）</h2><p class="hint">交易日 ${d.tradeDate} 涨跌幅</p>${ind||'<div class="empty">暂无</div>'}</div>
+    <div class="card"><h2>核心库基金净值（${funds.length}/${(d.funds||[]).length} 只）</h2>
+      <div class="toolbar" style="margin:10px 0">
+        <input type="text" id="mktSearchBox" value="${esc(mktSearch)}" placeholder="🔎 搜基金名/代码"
+          style="flex:1;min-width:140px;font-family:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:16px"
+          oninput="mktSearch=this.value.trim().toLowerCase();renderMarket(JSON.parse(localStorage.getItem(K_MKT)));document.getElementById('mktSearchBox').focus();">
+        <select style="width:auto" onchange="mktFilter=this.value;renderMarket(JSON.parse(localStorage.getItem(K_MKT)))">
+          <option value="">全部类型</option>
+          ${types.map(t=>`<option ${t===mktFilter?'selected':''}>${esc(t)}</option>`).join('')}
+        </select>
+      </div>
+      <div style="max-height:480px;overflow-y:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:14px">
+        <tr style="color:var(--muted);text-align:left"><th style="padding:4px">基金</th><th>代码</th><th style="text-align:right">净值</th><th style="text-align:right">日涨跌</th><th style="text-align:right">日期</th></tr>
+        ${funds.map(f=>`<tr style="border-top:1px solid var(--line)">
+          <td style="padding:5px 4px">${esc(f.name)} <small style="color:var(--muted)">${esc(f.tag)}</small></td>
+          <td style="color:var(--muted)">${f.code}</td>
+          <td style="text-align:right">${f.nav?.toFixed?f.nav.toFixed(4):f.nav}</td>
+          <td style="text-align:right">${pc(f.pct)}</td>
+          <td style="text-align:right;color:var(--muted);font-size:12px">${(f.d||'').slice(5)}</td></tr>`).join('')}
+      </table></div></div>
+    ${d.errors&&d.errors.length?`<p class="hint">⚠️ 上次抓取的警告：${esc(d.errors.join('；'))}</p>`:''}`;
+}
+/* 决策表单的市场快照自动预填 */
+function prefillSnapshot(){
+  const d=JSON.parse(localStorage.getItem(K_MKT)||'null'); if(!d)return;
+  const y=document.getElementById('dY10'), eq=document.getElementById('dEquity');
+  if(y&&!y.value&&d.rates&&d.rates.y10!=null)y.value=d.rates.y10;
+  if(eq&&!eq.value){
+    const h=(d.indices||[]).find(i=>i.name==='沪深300');
+    if(h)eq.value=`沪深300 ${h.close}（${h.pct>0?'+':''}${h.pct}%）`;
+  }
+}
+
 /* 启动时自动拉取；切回页面时（手机/电脑来回切换）也轻量同步 */
 if(cfg()){syncNow(false);}else{setChip('off');}
 let lastFocus=0;
