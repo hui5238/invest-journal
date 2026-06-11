@@ -576,22 +576,37 @@ function renderReview(){
     <div class="top"><div class="name">${esc(d.stock)} <span class="tag asset">${esc(d.asset||'')}</span><span class="tag ${actionTag(d.action)}">${esc(d.action)}</span>
       ${d.review?'<span class="tag closed">已复盘</span>':'<span class="tag open">待复盘</span>'}</div>
       <div class="date">${d.date}</div></div>
-    ${d.review?`<div class="logic">盈亏 <b>${esc(d.review.pnl)}%</b> ｜ 逻辑${esc(d.review.verdict)} ｜ 决策评分 ${esc(d.review.score)}/5<br>教训：${esc(d.review.lesson)||'—'}</div>`
-      :`<div class="ops"><button class="btn small" onclick="fillReview('${d.id}')">📋 填写复盘</button></div>`}
-    ${d.review?`<div class="ops"><button class="btn small ghost" onclick="fillReview('${d.id}')">✏️ 修改复盘</button></div>`:''}
+    ${d.review?`<div class="logic">盈亏 <b>${esc(d.review.pnl)}%</b> ｜ 逻辑${esc(d.review.verdict)} ｜ 决策评分 ${esc(d.review.score)}/5<br>教训：${esc(d.review.lesson)||'—'}</div>
+      <div class="ops"><button class="btn small ghost" onclick="showReviewForm('${d.id}')">✏️ 修改复盘</button></div>`
+      :`<div class="ops"><button class="btn small" onclick="showReviewForm('${d.id}')">📋 填写复盘</button></div>`}
+    <div id="rv-${d.id}"></div>
   </div>`).join('');
 }
-function fillReview(id){
+function showReviewForm(id){
+  const d=load(K_D).find(x=>x.id===id); if(!d)return;
+  document.querySelectorAll('[id^="rv-"]').forEach(b=>b.innerHTML='');
+  const box=document.getElementById('rv-'+id); if(!box)return;
+  const r=d.review||{};
+  const opts=['完全兑现','部分兑现','证伪(运气)','证伪(亏损)'];
+  box.innerHTML=`<div style="border-top:1px dashed var(--line);margin-top:10px;padding-top:4px">
+    <div class="row3">
+      <div><label>盈亏 % *</label><input type="number" step="0.01" id="rvPnl-${id}" value="${esc(r.pnl||'')}" placeholder="如 4.5 或 -2"></div>
+      <div><label>当初逻辑兑现了吗</label><select id="rvV-${id}">${opts.map(o=>`<option ${o===r.verdict?'selected':''}>${o}</option>`).join('')}</select></div>
+      <div><label>决策评分（不看盈亏）</label><select id="rvS-${id}">${[1,2,3,4,5].map(n=>`<option ${String(n)===String(r.score||'3')?'selected':''}>${n}</option>`).join('')}</select></div>
+    </div>
+    <label>这笔交易教会我的一件事</label>
+    <textarea id="rvL-${id}" placeholder="只写一条，写最痛的那条">${esc(r.lesson||'')}</textarea>
+    <div class="ops" style="margin-top:10px">
+      <button class="btn small" onclick="saveReview('${id}')">💾 保存复盘</button>
+      <button class="btn small ghost" onclick="document.getElementById('rv-${id}').innerHTML=''">取消</button>
+    </div></div>`;
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function saveReview(id){
   const arr=load(K_D); const d=arr.find(x=>x.id===id); if(!d)return;
-  const pnl=prompt('盈亏 %（如 4.5 或 -2）：',d.review?d.review.pnl:'');
-  if(pnl===null)return;
-  const v=prompt('当初逻辑兑现了吗？输入序号：\n1=完全兑现  2=部分兑现  3=证伪(但赚钱/运气)  4=证伪(亏损)',d.review?'':'1');
-  if(v===null)return;
-  const map={'1':'完全兑现','2':'部分兑现','3':'证伪(运气)','4':'证伪(亏损)'};
-  const score=prompt('决策质量评分 1-5（不看盈亏，看信息/逻辑/仓位/纪律）：',d.review?d.review.score:'');
-  if(score===null)return;
-  const lesson=prompt('这笔交易教会我的一件事：',d.review?d.review.lesson:'')||'';
-  d.review={pnl:pnl.trim(),verdict:map[v.trim()]||v.trim(),score:score.trim(),lesson:lesson.trim()};
+  const g=s=>document.getElementById(s+'-'+id).value.trim();
+  if(g('rvPnl')===''){toast('⚠️ 请先填盈亏 %');return;}
+  d.review={pnl:g('rvPnl'),verdict:g('rvV'),score:g('rvS'),lesson:g('rvL')};
   d.up=Date.now();
   save(K_D,arr); renderReview(); toast('✅ 复盘已记录'); scheduleSync();
 }
@@ -801,7 +816,7 @@ async function loadMarket(force){
     renderMarket(data); prefillSnapshot();
   }catch(e){document.getElementById('mktDate').textContent='加载失败：'+e.message;}
 }
-let mktFilter='',mktSearch='';
+let mktFilter='',mktSearch='',mktSort='pct';
 function renderMarket(d){
   document.getElementById('mktDate').textContent=`交易日 ${d.tradeDate} ｜ 数据更新于 ${d.updated}`;
   const el=document.getElementById('mktBody');
@@ -826,6 +841,9 @@ function renderMarket(d){
   const types=[...new Set((d.funds||[]).map(f=>f.wtype).filter(Boolean))];
   const funds=(d.funds||[]).filter(f=>(!mktFilter||f.wtype===mktFilter)&&
     (!mktSearch||(f.name+f.code).toLowerCase().includes(mktSearch)));
+  if(mktSort==='r1m')funds.sort((a,b)=>(b.r1m??-999)-(a.r1m??-999));
+  else if(mktSort==='dd')funds.sort((a,b)=>(a.dd??999)-(b.dd??999));
+  else funds.sort((a,b)=>(b.pct??-999)-(a.pct??-999));
   el.innerHTML=`
     ${rates}
     <div class="stats">${idx}</div>
@@ -839,17 +857,23 @@ function renderMarket(d){
           <option value="">全部类型</option>
           ${types.map(t=>`<option ${t===mktFilter?'selected':''}>${esc(t)}</option>`).join('')}
         </select>
+        <select style="width:auto" onchange="mktSort=this.value;renderMarket(JSON.parse(localStorage.getItem(K_MKT)))">
+          <option value="pct" ${mktSort==='pct'?'selected':''}>按日涨跌</option>
+          <option value="r1m" ${mktSort==='r1m'?'selected':''}>按近一月涨幅</option>
+          <option value="dd" ${mktSort==='dd'?'selected':''}>按回撤深度</option>
+        </select>
       </div>
       <div style="max-height:480px;overflow-y:auto">
       <table style="width:100%;border-collapse:collapse;font-size:14px">
-        <tr style="color:var(--muted);text-align:left"><th style="padding:4px">基金</th><th>代码</th><th style="text-align:right">净值</th><th style="text-align:right">日涨跌</th><th style="text-align:right">日期</th></tr>
+        <tr style="color:var(--muted);text-align:left"><th style="padding:4px">基金</th><th style="text-align:right">净值</th><th style="text-align:right">日涨跌</th><th style="text-align:right">近1月</th><th style="text-align:right">距高点</th></tr>
         ${funds.map(f=>`<tr style="border-top:1px solid var(--line)">
-          <td style="padding:5px 4px">${esc(f.name)} <small style="color:var(--muted)">${esc(f.tag)}</small></td>
-          <td style="color:var(--muted)">${f.code}</td>
+          <td style="padding:5px 4px">${esc(f.name)} <small style="color:var(--muted)">${esc(f.tag)} ${f.code}</small></td>
           <td style="text-align:right">${f.nav?.toFixed?f.nav.toFixed(4):f.nav}</td>
           <td style="text-align:right">${pc(f.pct)}</td>
-          <td style="text-align:right;color:var(--muted);font-size:12px">${(f.d||'').slice(5)}</td></tr>`).join('')}
-      </table></div></div>
+          <td style="text-align:right">${pc(f.r1m)}</td>
+          <td style="text-align:right">${f.dd==null?'—':(f.dd>=-0.005?'<span style="color:var(--gold)">新高</span>':pc(f.dd))}</td></tr>`).join('')}
+      </table></div>
+      <p class="hint" style="margin-top:8px">近1月和回撤按分红调整后的净值计算；「距高点」为相对近8个月最高点的回撤。</p></div>
     ${d.errors&&d.errors.length?`<p class="hint">⚠️ 上次抓取的警告：${esc(d.errors.join('；'))}</p>`:''}`;
 }
 /* 决策表单的市场快照自动预填 */
