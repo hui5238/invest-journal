@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的投资决策日记</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#ffffff; --ink:#2b2b2b; --muted:#8a8578;
+    --accent:#b5443c; --accent-soft:#f5e6e4; --line:#e6e1d6;
+    --green:#3a7d44; --gold:#b08d2f; --blue:#3a5f8a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--ink);
+    font-family:"Songti SC","Noto Serif SC",Georgia,serif; line-height:1.7; padding-bottom:80px;}
+  header{max-width:880px; margin:0 auto; padding:30px 20px 8px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px;}
+  header h1{font-size:28px; letter-spacing:2px;}
+  header h1 span{color:var(--accent);}
+  header p{color:var(--muted); font-size:13px; margin-top:4px;}
+  #syncChip{font-size:13px; padding:5px 14px; border-radius:16px; border:1px solid var(--line);
+    background:var(--card); cursor:pointer; color:var(--muted); font-family:inherit;}
+  #syncChip.ok{color:var(--green); border-color:#bcd3c0;}
+  #syncChip.err{color:var(--accent); border-color:var(--accent);}
+  #syncChip.syncing{color:var(--gold);}
+  nav{max-width:880px; margin:14px auto 0; padding:0 20px; display:flex; gap:8px; flex-wrap:wrap;}
+  nav button{font-family:inherit; font-size:15px; padding:8px 16px; border:1px solid var(--line);
+    background:var(--card); border-radius:20px; cursor:pointer; color:var(--muted);}
+  nav button.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+  main{max-width:880px; margin:18px auto; padding:0 20px;}
+  .panel{display:none;}
+  .panel.show{display:block;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:26px 28px; margin-bottom:18px; box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  h2{font-size:20px; margin-bottom:4px;}
+  h3{font-size:15px; color:var(--accent); margin:22px 0 10px; padding-left:10px;
+    border-left:3px solid var(--accent); letter-spacing:1px;}
+  h3:first-of-type{margin-top:10px;}
+  .hint{font-size:13px; color:var(--muted); margin-bottom:14px;}
+  label{display:block; font-size:14px; color:#555; margin:12px 0 4px;}
+  label b{color:var(--accent);}
+  input[type=text],input[type=number],input[type=date],input[type=password],select,textarea{
+    width:100%; font-family:inherit; font-size:15px; padding:9px 12px;
+    border:1px solid var(--line); border-radius:8px; background:#fcfbf8; color:var(--ink);}
+  textarea{min-height:64px; resize:vertical;}
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent);}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:0 18px;}
+  .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:0 18px;}
+  @media(max-width:600px){.row,.row3{grid-template-columns:1fr;}}
+  .checks{display:flex; flex-wrap:wrap; gap:10px 18px; margin-top:6px;}
+  .checks label{display:flex; align-items:center; gap:6px; margin:0; font-size:14px; cursor:pointer;}
+  .btn{font-family:inherit; font-size:16px; padding:11px 30px; border:none; border-radius:8px;
+    background:var(--accent); color:#fff; cursor:pointer; margin-top:22px;}
+  .btn:hover{opacity:.9;}
+  .btn.ghost{background:transparent; color:var(--accent); border:1px solid var(--accent);}
+  .btn.small{font-size:13px; padding:5px 14px; margin:0;}
+  .entry{border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:12px; background:var(--card);}
+  .entry .top{display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px;}
+  .entry .name{font-size:17px; font-weight:bold;}
+  .tag{display:inline-block; font-size:12px; padding:2px 10px; border-radius:10px; margin-left:8px; vertical-align:2px;}
+  .tag.buy{background:var(--accent-soft); color:var(--accent);}
+  .tag.sell{background:#e8f0e9; color:var(--green);}
+  .tag.hold{background:#e7edf5; color:var(--blue);}
+  .tag.note{background:#f3edda; color:var(--gold);}
+  .tag.open{background:#fff3d6; color:#9a7b1e;}
+  .tag.closed{background:#eee; color:#777;}
+  .tag.asset{background:#eef2ee; color:#4a6b50;}
+  .entry .date{color:var(--muted); font-size:13px;}
+  .entry .logic{font-size:14px; color:#555; margin-top:6px; white-space:pre-wrap;}
+  .entry .ops{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;}
+  .empty{text-align:center; color:var(--muted); padding:40px 0; font-size:14px;}
+  .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:18px;}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; text-align:center;}
+  .stat .num{font-size:26px; color:var(--accent); font-weight:bold;}
+  .stat .lab{font-size:13px; color:var(--muted);}
+  .rules{font-size:14px; color:#6b5d4f; background:#faf6ec; border:1px dashed var(--gold);
+    border-radius:10px; padding:12px 16px; margin-bottom:18px;}
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; align-items:center;}
+  #toast{position:fixed; bottom:26px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:#fff; padding:10px 24px; border-radius:24px; font-size:14px;
+    opacity:0; transition:opacity .3s; pointer-events:none; z-index:9;}
+  details summary{cursor:pointer; color:var(--accent); font-size:14px; margin-top:8px;}
+  .kv{font-size:14px; margin-top:8px;}
+  .kv b{color:#7a6a55;}
+  .kv div{padding:2px 0; white-space:pre-wrap;}
+  .calhead{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+  .calhead .title{font-size:20px; font-weight:bold; letter-spacing:2px;}
+  .calgrid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+  .calgrid .wd{text-align:center; font-size:13px; color:var(--muted); padding:4px 0;}
+  .day{min-height:58px; border:1px solid var(--line); border-radius:8px; padding:5px 7px;
+    font-size:13px; background:#fcfbf8; cursor:default; position:relative;}
+  .day.has{cursor:pointer; background:#fff;}
+  .day.has:hover{border-color:var(--accent);}
+  .day.today{border-color:var(--gold); border-width:2px;}
+  .day.sel{border-color:var(--accent); border-width:2px; background:var(--accent-soft);}
+  .day.blank{border:none; background:transparent;}
+  .day .dots{position:absolute; bottom:5px; left:7px; display:flex; gap:3px;}
+  .dot{width:7px; height:7px; border-radius:50%;}
+  .dot.d{background:var(--accent);}
+  .dot.n{background:var(--gold);}
+  .day .cnt{position:absolute; top:4px; right:6px; font-size:11px; color:var(--accent); font-weight:bold;}
+  @media(max-width:600px){.day{min-height:44px; font-size:12px;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📕 我的<span>投资决策日记</span></h1>
+    <p>先写后操作 · 不动也是决策 · 复盘评决策不评盈亏</p>
+  </div>
+  <button id="syncChip" onclick="gotoSync()">☁️ 未配置同步</button>
+</header>
+
+<nav>
+  <button data-tab="decision" class="active">✍️ 记决策</button>
+  <button data-tab="note">🔍 研究笔记</button>
+  <button data-tab="calendar">📅 日历</button>
+  <button data-tab="history">📚 历史</button>
+  <button data-tab="review">📊 复盘</button>
+  <button data-tab="sync">☁️ 同步</button>
+</nav>
+
+<main>
+
+<!-- ============ 决策记录 ============ -->
+<section class="panel show" id="panel-decision">
+  <div class="card">
+    <h2 id="dTitle">新的投资决策</h2>
+    <p class="hint">⚠️ 在操作<b>之前</b>填完，尤其是「退出纪律」。决定<b>持有不动</b>也值得记一笔——这同样是决策。</p>
+    <form id="dForm">
+      <input type="hidden" id="dId">
+      <h3>决策要素</h3>
+      <div class="row3">
+        <div><label>日期 *</label><input type="date" id="dDate" required></div>
+        <div><label>资产类型 *</label>
+          <select id="dAsset">
+            <option>二级债基</option><option>一级债基/纯债基</option><option>利率债基/指数</option>
+            <option>信用债基</option><option>短债/货币</option><option>可转债基金</option>
+            <option>股票/股基/ETF</option><option>其他</option>
+          </select></div>
+        <div><label>操作 *</label>
+          <select id="dAction">
+            <option>买入建仓</option><option>加仓</option><option>减仓</option>
+            <option>卖出清仓</option><option>转换(换基)</option><option>持有不动</option>
+          </select></div>
+      </div>
+      <div class="row3">
+        <div><label>标的名称 *</label><input type="text" id="dStock" placeholder="如：易方达裕祥回报" required></div>
+        <div><label>代码</label><input type="text" id="dCode" placeholder="如：002351"></div>
+        <div><label>操作后占组合 %</label><input type="number" step="0.1" id="dWeight"></div>
+      </div>
+
+      <h3>市场快照（给未来的自己留个坐标）</h3>
+      <div class="row3">
+        <div><label>10Y 国债收益率 %</label><input type="number" step="0.001" id="dY10" placeholder="如 1.85"></div>
+        <div><label>权益市场位置</label><input type="text" id="dEquity" placeholder="如：沪深300 4100，偏热"></div>
+        <div><label>该基金当前净值/回撤</label><input type="text" id="dNav" placeholder="如：1.32，距高点-1.8%"></div>
+      </div>
+
+      <h3>为什么是现在？</h3>
+      <label>是什么让我今天动手（或决定不动），而不是上周或下个月？</label>
+      <textarea id="dTrigger" placeholder="央行动作 / 利率到了某个位置 / 股债性价比变化 / 基金回撤触线……还是仅仅因为账户在亏？"></textarea>
+
+      <h3>决策依据</h3>
+      <div class="row">
+        <div><label>赚的是什么钱</label>
+          <select id="dMoney">
+            <option>票息/底仓收益</option><option>利率下行(久期资本利得)</option>
+            <option>信用利差收窄</option><option>权益/转债增强弹性</option>
+            <option>股债再平衡</option><option>降低波动/防守</option>
+            <option>说不清（危险信号）</option>
+          </select></div>
+        <div><label>预期持有周期</label><input type="text" id="dPeriod" placeholder="如：6-12个月"></div>
+      </div>
+      <label>核心逻辑（利率怎么看、股债怎么配、为什么是这只基）</label>
+      <textarea id="dLogic" placeholder="如：判断下半年利率震荡下行，二级债基靠票息+小仓位权益增强；这只基权益中枢12%、回撤控制好、经理任职5年……"></textarea>
+
+      <h3>退出纪律（买入/加仓时必填）</h3>
+      <label><b>止损 / 证伪条件</b>（出现就执行，不等回本）</label>
+      <textarea id="dStop" placeholder="如：净值回撤超3% / 10Y收益率上行至2.1%以上 / 基金经理变更"></textarea>
+      <label>止盈 / 兑现 / 再平衡条件</label>
+      <textarea id="dTarget" placeholder="如：年化达到6%兑现一半 / 股债比价回到中位则减权益类"></textarea>
+
+      <h3>情绪自检（诚实回答）</h3>
+      <div class="row">
+        <div><label>当前情绪（1=恐慌 ～ 5=亢奋）</label>
+          <select id="dEmotion"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+        <div><label>如果一年内不能赎回，我还做这笔操作吗？</label>
+          <select id="dOneYear"><option>是</option><option>否（重新想想）</option></select></div>
+      </div>
+      <label>这笔操作有没有受以下因素影响：</label>
+      <div class="checks">
+        <label><input type="checkbox" class="dBias" value="刚亏钱想回本">刚亏钱想回本</label>
+        <label><input type="checkbox" class="dBias" value="回撤焦虑">回撤焦虑</label>
+        <label><input type="checkbox" class="dBias" value="怕踏空">怕踏空</label>
+        <label><input type="checkbox" class="dBias" value="博主/大V推荐">博主/大V推荐</label>
+        <label><input type="checkbox" class="dBias" value="排行榜追冠军基">排行榜追冠军基</label>
+      </div>
+
+      <h3>反方观点</h3>
+      <label>最有力的一条反对理由，以及我为什么不接受</label>
+      <textarea id="dCounter" placeholder="如：若通胀回升、利率反转，二级债基股债双杀……"></textarea>
+
+      <button type="submit" class="btn" id="dSubmit">💾 保存这笔决策</button>
+      <button type="button" class="btn ghost" id="dCancel" style="display:none">取消编辑</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ 研究笔记 ============ -->
+<section class="panel" id="panel-note">
+  <div class="card">
+    <h2 id="nTitle">新的研究笔记</h2>
+    <p class="hint">基金、股票、或一个宏观/利率判断，都可以记。一句话说不清结论，说明研究还没做完。</p>
+    <form id="nForm">
+      <input type="hidden" id="nId">
+      <div class="row3">
+        <div><label>日期 *</label><input type="date" id="nDate" required></div>
+        <div><label>类型</label>
+          <select id="nType"><option>二级债基</option><option>债券基金</option><option>利率/宏观判断</option><option>股票</option><option>行业</option><option>其他</option></select></div>
+        <div><label>名称 *</label><input type="text" id="nStock" placeholder="基金/股票/主题名" required></div>
+      </div>
+      <div class="row">
+        <div><label>代码</label><input type="text" id="nCode"></div>
+        <div></div>
+      </div>
+      <h3>一句话结论 *</h3>
+      <textarea id="nOneLine" required placeholder="如：这只二级债基适合做底仓，赚票息+权益增强的钱，回撤可控"></textarea>
+      <h3>基本面画像</h3>
+      <label>基金：经理任职年限/规模/权益与转债仓位中枢/历史回撤/费率 ｜ 股票：业务与产业链 ｜ 宏观：核心数据与逻辑链</label>
+      <textarea id="nBusiness"></textarea>
+      <h3>业绩与风险体检</h3>
+      <label>近1/3/5年年化、最大回撤、和同类及基准比较；或财务体检</label>
+      <textarea id="nFinance"></textarea>
+      <h3>当前位置与预期差</h3>
+      <label>利率/估值处于什么位置，市场一致预期是什么，我和市场的分歧在哪</label>
+      <textarea id="nValuation"></textarea>
+      <h3>关键跟踪指标</h3>
+      <label>3-5 个能验证或证伪结论的硬指标（如：10Y收益率、季报权益仓位变化、规模异动、经理变更）</label>
+      <textarea id="nTrack"></textarea>
+      <h3>风险与证伪条件 ⚠️</h3>
+      <label>出现什么情况说明我错了（写好后不许事后改）</label>
+      <textarea id="nFalsify"></textarea>
+      <h3>结论</h3>
+      <div class="row">
+        <div><label>结论</label>
+          <select id="nConclusion"><option>观察</option><option>买入</option><option>持有</option><option>放弃</option></select></div>
+        <div><label>计划买入方式 / 仓位上限</label><input type="text" id="nPlan" placeholder="如：分3次建仓，上限20%"></div>
+      </div>
+      <button type="submit" class="btn" id="nSubmit">💾 保存研究笔记</button>
+      <button type="button" class="btn ghost" id="nCancel" style="display:none">取消编辑</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ 日历 ============ -->
+<section class="panel" id="panel-calendar">
+  <div class="card">
+    <div class="calhead">
+      <button class="btn small ghost" onclick="calMove(-1)">◀ 上月</button>
+      <div class="title" id="calTitle"></div>
+      <button class="btn small ghost" onclick="calMove(1)">下月 ▶</button>
+    </div>
+    <div class="toolbar" style="margin-bottom:10px">
+      <span style="font-size:13px;color:var(--muted)">直接跳到某天：</span>
+      <input type="date" id="calJump" style="width:auto">
+      <button class="btn small ghost" onclick="calToday()">回到今天</button>
+      <span style="font-size:12px;color:var(--muted);margin-left:auto"><span class="dot d" style="display:inline-block"></span> 决策 ｜ <span class="dot n" style="display:inline-block"></span> 笔记</span>
+    </div>
+    <div class="calgrid" id="calGrid"></div>
+  </div>
+  <div id="dayDetail"></div>
+</section>
+
+<!-- ============ 历史 ============ -->
+<section class="panel" id="panel-history">
+  <div class="toolbar">
+    <input type="text" id="hSearch" placeholder="🔎 搜索名称/代码/关键词…" style="flex:1; min-width:160px; font-family:inherit; padding:8px 14px; border:1px solid var(--line); border-radius:20px; background:var(--card);">
+    <select id="hAsset" style="width:auto" onchange="renderHistory()">
+      <option value="">全部类型</option><option>二级债基</option><option>一级债基/纯债基</option>
+      <option>利率债基/指数</option><option>信用债基</option><option>短债/货币</option>
+      <option>可转债基金</option><option>股票/股基/ETF</option><option>其他</option>
+    </select>
+    <button class="btn small ghost" onclick="exportJSON()">⬇️ 备份(JSON)</button>
+    <button class="btn small ghost" onclick="document.getElementById('importFile').click()">⬆️ 导入</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
+  </div>
+  <div id="historyList"></div>
+</section>
+
+<!-- ============ 复盘 ============ -->
+<section class="panel" id="panel-review">
+  <div class="stats" id="statBoxes"></div>
+  <div class="rules">📌 复盘四象限：<b>赚钱+决策对=能力</b>（继续做）｜<b>赚钱+决策错=运气</b>（最危险，别复制）｜<b>亏钱+决策对=概率波动</b>（接受）｜<b>亏钱+决策错=教训</b>（写下来）。每季度只定一个改进动作。</div>
+  <div class="card">
+    <h2>交易复盘</h2>
+    <p class="hint">兑现、清仓或定期检视时，点「填写复盘」记录结果与决策评分。</p>
+    <div id="reviewList"></div>
+  </div>
+</section>
+
+<!-- ============ 同步设置 ============ -->
+<section class="panel" id="panel-sync">
+  <div class="card">
+    <h2>☁️ 云同步设置</h2>
+    <p class="hint">数据会加密传输并保存到<b>你自己的 GitHub 私有仓库</b>，任何设备打开本页面、填入同一个令牌，即可自动同步。每次保存记录后约 2 秒自动上传；打开页面时自动下载合并。</p>
+    <label>GitHub 访问令牌（Token）</label>
+    <input type="password" id="sToken" placeholder="ghp_ 开头的一串字符">
+    <label>数据仓库名（没有会自动创建为私有仓库）</label>
+    <input type="text" id="sRepo" value="my-journal-data">
+    <div class="toolbar" style="margin-top:18px">
+      <button class="btn small" onclick="saveSyncCfg()">💾 保存并测试连接</button>
+      <button class="btn small ghost" onclick="syncNow(true)">🔄 立即同步一次</button>
+      <button class="btn small ghost" onclick="clearSyncCfg()">断开同步（本机）</button>
+    </div>
+    <p class="hint" id="sStatus" style="margin-top:12px"></p>
+    <div class="rules" style="margin-top:16px">
+      🔐 <b>安全说明：</b>令牌只保存在本设备浏览器里，不会发给除 GitHub 以外的任何人。
+      令牌相当于仓库钥匙，不要发到群里或截图给别人。换设备时把同一个令牌填进去即可。
+      数据仓库是私有的，只有你的账号能看到。
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="toast"></div>
+
+<script>
+const K_D='tj_decisions', K_N='tj_notes', K_DEL='tj_deleted', K_CFG='tj_synccfg';
+const load=k=>JSON.parse(localStorage.getItem(k)||'[]');
+const loadObj=k=>JSON.parse(localStorage.getItem(k)||'{}');
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const esc=s=>(s||'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2200);}
+
+/* 标签页 */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('show'));
+  b.classList.add('active');
+  document.getElementById('panel-'+b.dataset.tab).classList.add('show');
+  if(b.dataset.tab==='history')renderHistory();
+  if(b.dataset.tab==='review')renderReview();
+  if(b.dataset.tab==='calendar')renderCal();
+  if(b.dataset.tab==='sync')initSyncPanel();
+});
+function gotoSync(){document.querySelector('nav button[data-tab=sync]').click();}
+
+document.getElementById('dDate').value=today();
+document.getElementById('nDate').value=today();
+
+/* ---------- 决策表单 ---------- */
+document.getElementById('dForm').onsubmit=e=>{
+  e.preventDefault();
+  const g=id=>document.getElementById(id).value.trim();
+  const rec={
+    id:g('dId')||Date.now().toString(), type:'decision', up:Date.now(),
+    date:g('dDate'), asset:g('dAsset'), action:g('dAction'),
+    stock:g('dStock'), code:g('dCode'), weight:g('dWeight'),
+    y10:g('dY10'), equity:g('dEquity'), nav:g('dNav'),
+    trigger:g('dTrigger'), money:g('dMoney'), period:g('dPeriod'), logic:g('dLogic'),
+    stop:g('dStop'), target:g('dTarget'),
+    emotion:g('dEmotion'), oneYear:g('dOneYear'),
+    bias:[...document.querySelectorAll('.dBias:checked')].map(x=>x.value),
+    counter:g('dCounter'), review:null
+  };
+  if((rec.action==='买入建仓'||rec.action==='加仓')&&!rec.stop){toast('⚠️ 买入/加仓必须先写止损/证伪条件');return;}
+  let arr=load(K_D); const i=arr.findIndex(x=>x.id===rec.id);
+  if(i>-1){rec.review=arr[i].review; arr[i]=rec;} else arr.unshift(rec);
+  save(K_D,arr); e.target.reset(); document.getElementById('dId').value='';
+  document.getElementById('dDate').value=today();
+  document.getElementById('dCancel').style.display='none';
+  document.getElementById('dTitle').textContent='新的投资决策';
+  toast('✅ 决策已保存'); scheduleSync();
+};
+document.getElementById('dCancel').onclick=()=>{document.getElementById('dForm').reset();document.getElementById('dId').value='';document.getElementById('dDate').value=today();document.getElementById('dCancel').style.display='none';document.getElementById('dTitle').textContent='新的投资决策';};
+
+/* ---------- 研究笔记表单 ---------- */
+document.getElementById('nForm').onsubmit=e=>{
+  e.preventDefault();
+  const g=id=>document.getElementById(id).value.trim();
+  const rec={id:g('nId')||Date.now().toString(), type:'note', up:Date.now(),
+    date:g('nDate'), ntype:g('nType'), stock:g('nStock'), code:g('nCode'),
+    oneLine:g('nOneLine'), business:g('nBusiness'), finance:g('nFinance'),
+    valuation:g('nValuation'), track:g('nTrack'), falsify:g('nFalsify'),
+    conclusion:g('nConclusion'), plan:g('nPlan')};
+  let arr=load(K_N); const i=arr.findIndex(x=>x.id===rec.id);
+  if(i>-1)arr[i]=rec; else arr.unshift(rec);
+  save(K_N,arr); e.target.reset(); document.getElementById('nId').value='';
+  document.getElementById('nDate').value=today();
+  document.getElementById('nCancel').style.display='none';
+  document.getElementById('nTitle').textContent='新的研究笔记';
+  toast('✅ 笔记已保存'); scheduleSync();
+};
+document.getElementById('nCancel').onclick=()=>{document.getElementById('nForm').reset();document.getElementById('nId').value='';document.getElementById('nDate').value=today();document.getElementById('nCancel').style.display='none';document.getElementById('nTitle').textContent='新的研究笔记';};
+
+/* ---------- 卡片渲染 ---------- */
+function actionTag(a){
+  if(a==='买入建仓'||a==='加仓')return 'buy';
+  if(a==='持有不动')return 'hold';
+  return 'sell';
+}
+function decisionCard(r){
+  const st=r.review?'<span class="tag closed">已复盘</span>':(r.action==='持有不动'?'':'<span class="tag open">待复盘</span>');
+  const snap=[r.y10?('10Y '+r.y10+'%'):'',r.equity,r.nav].filter(Boolean).join(' ｜ ');
+  return `<div class="entry">
+    <div class="top"><div class="name">${esc(r.stock)} <small style="color:var(--muted)">${esc(r.code)}</small>
+      <span class="tag asset">${esc(r.asset||'')}</span>
+      <span class="tag ${actionTag(r.action)}">${esc(r.action)}</span>${st}</div>
+      <div class="date">${r.date}${r.weight?' · 仓位'+r.weight+'%':''}</div></div>
+    <div class="logic">${esc(r.logic||r.trigger)}</div>
+    <details><summary>展开全部</summary><div class="kv">
+      ${snap?`<div><b>市场快照：</b>${esc(snap)}</div>`:''}
+      <div><b>触发原因：</b>${esc(r.trigger)||'—'}</div>
+      <div><b>赚什么钱：</b>${esc(r.money)} ｜ <b>持有周期：</b>${esc(r.period)||'—'}</div>
+      <div><b>止损/证伪：</b>${esc(r.stop)||'—'}</div>
+      <div><b>止盈/再平衡：</b>${esc(r.target)||'—'}</div>
+      <div><b>情绪：</b>${r.emotion}/5 ｜ <b>锁一年也做：</b>${esc(r.oneYear)} ｜ <b>受影响：</b>${(r.bias||[]).join('、')||'无'}</div>
+      <div><b>反方观点：</b>${esc(r.counter)||'—'}</div>
+      ${r.review?`<div style="border-top:1px dashed var(--line);margin-top:6px;padding-top:6px"><b>📋 复盘：</b>盈亏 ${esc(r.review.pnl)}% ｜ 逻辑${esc(r.review.verdict)} ｜ 评分 ${esc(r.review.score)}/5<br><b>教训：</b>${esc(r.review.lesson)||'—'}</div>`:''}
+    </div></details>
+    <div class="ops">
+      <button class="btn small ghost" onclick="editDecision('${r.id}')">✏️ 编辑</button>
+      <button class="btn small ghost" onclick="exportMD('${r.id}','decision')">📄 导出MD</button>
+      <button class="btn small ghost" onclick="delRec('${r.id}','${K_D}')">🗑 删除</button>
+    </div></div>`;
+}
+function noteCard(r){
+  return `<div class="entry">
+    <div class="top"><div class="name">${esc(r.stock)} <small style="color:var(--muted)">${esc(r.code)}</small>
+      <span class="tag note">${esc(r.ntype||'笔记')} · ${esc(r.conclusion)}</span></div>
+      <div class="date">${r.date}</div></div>
+    <div class="logic">💡 ${esc(r.oneLine)}</div>
+    <details><summary>展开全部</summary><div class="kv">
+      <div><b>基本面画像：</b>${esc(r.business)||'—'}</div>
+      <div><b>业绩与风险：</b>${esc(r.finance)||'—'}</div>
+      <div><b>位置与预期差：</b>${esc(r.valuation)||'—'}</div>
+      <div><b>跟踪指标：</b>${esc(r.track)||'—'}</div>
+      <div><b>证伪条件：</b>${esc(r.falsify)||'—'}</div>
+      <div><b>操作计划：</b>${esc(r.plan)||'—'}</div>
+    </div></details>
+    <div class="ops">
+      <button class="btn small ghost" onclick="editNote('${r.id}')">✏️ 编辑</button>
+      <button class="btn small ghost" onclick="exportMD('${r.id}','note')">📄 导出MD</button>
+      <button class="btn small ghost" onclick="delRec('${r.id}','${K_N}')">🗑 删除</button>
+    </div></div>`;
+}
+
+/* ---------- 日历 ---------- */
+let calY,calM,calSel=null;
+function calToday(){const d=new Date();calY=d.getFullYear();calM=d.getMonth();calSel=today();renderCal();}
+function calMove(d){calM+=d;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}renderCal();}
+document.getElementById('calJump').onchange=function(){
+  if(!this.value)return;
+  const [y,m]=this.value.split('-').map(Number);
+  calY=y;calM=m-1;calSel=this.value;renderCal();
+};
+function recordsByDate(){
+  const map={};
+  load(K_D).forEach(r=>{(map[r.date]=map[r.date]||{d:[],n:[]}).d.push(r);});
+  load(K_N).forEach(r=>{(map[r.date]=map[r.date]||{d:[],n:[]}).n.push(r);});
+  return map;
+}
+function renderCal(){
+  if(calY===undefined)calToday();
+  const map=recordsByDate();
+  document.getElementById('calTitle').textContent=`${calY} 年 ${calM+1} 月`;
+  const first=new Date(calY,calM,1).getDay();
+  const days=new Date(calY,calM+1,0).getDate();
+  let html=['日','一','二','三','四','五','六'].map(w=>`<div class="wd">${w}</div>`).join('');
+  for(let i=0;i<first;i++)html+='<div class="day blank"></div>';
+  for(let d=1;d<=days;d++){
+    const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const rec=map[ds]; const total=rec?rec.d.length+rec.n.length:0;
+    const cls=['day',rec?'has':'',ds===today()?'today':'',ds===calSel?'sel':''].filter(Boolean).join(' ');
+    html+=`<div class="${cls}" ${rec?`onclick="selectDay('${ds}')"`:''}>${d}
+      ${total?`<span class="cnt">${total}</span>`:''}
+      ${rec?`<span class="dots">${rec.d.length?'<span class="dot d"></span>':''}${rec.n.length?'<span class="dot n"></span>':''}</span>`:''}
+    </div>`;
+  }
+  document.getElementById('calGrid').innerHTML=html;
+  renderDayDetail(map);
+}
+function selectDay(ds){calSel=ds;renderCal();}
+function renderDayDetail(map){
+  const el=document.getElementById('dayDetail');
+  if(!calSel||!map[calSel]){el.innerHTML=calSel?`<div class="empty">${calSel} 没有日志</div>`:'';return;}
+  const r=map[calSel];
+  el.innerHTML=`<div class="card"><h2>📖 ${calSel} 的日志</h2><p class="hint">${r.d.length} 条决策 · ${r.n.length} 条笔记</p>`+
+    r.d.map(decisionCard).join('')+r.n.map(noteCard).join('')+'</div>';
+}
+
+/* ---------- 历史 ---------- */
+function renderHistory(){
+  const q=document.getElementById('hSearch').value.trim().toLowerCase();
+  const at=document.getElementById('hAsset').value;
+  const all=[...load(K_D),...load(K_N)].sort((a,b)=>b.date===a.date?b.id-a.id:(b.date>a.date?1:-1));
+  const list=all.filter(r=>{
+    if(at&&r.type==='decision'&&r.asset!==at)return false;
+    if(at&&r.type==='note')return false;
+    if(!q)return true;
+    return JSON.stringify(r).toLowerCase().includes(q);
+  });
+  const el=document.getElementById('historyList');
+  if(!list.length){el.innerHTML='<div class="empty">没有匹配的记录</div>';return;}
+  let html='',curMonth='';
+  list.forEach(r=>{
+    const m=r.date.slice(0,7);
+    if(m!==curMonth){curMonth=m;html+=`<h3 style="margin-top:18px">${m.replace('-','年')}月</h3>`;}
+    html+=r.type==='decision'?decisionCard(r):noteCard(r);
+  });
+  el.innerHTML=html;
+}
+document.getElementById('hSearch').oninput=renderHistory;
+
+function delRec(id,key){
+  if(!confirm('确定删除这条记录？'))return;
+  save(key,load(key).filter(x=>x.id!==id));
+  const del=loadObj(K_DEL); del[id]=Date.now(); save(K_DEL,del);
+  renderHistory();renderReview();renderCal();toast('已删除');scheduleSync();
+}
+
+function editDecision(id){
+  const r=load(K_D).find(x=>x.id===id); if(!r)return;
+  const s=(i,v)=>document.getElementById(i).value=v||'';
+  s('dId',r.id);s('dDate',r.date);s('dAsset',r.asset||'二级债基');s('dAction',r.action);
+  s('dStock',r.stock);s('dCode',r.code);s('dWeight',r.weight);
+  s('dY10',r.y10);s('dEquity',r.equity);s('dNav',r.nav);
+  s('dTrigger',r.trigger);s('dMoney',r.money);s('dPeriod',r.period);s('dLogic',r.logic);
+  s('dStop',r.stop);s('dTarget',r.target);s('dEmotion',r.emotion);s('dOneYear',r.oneYear);s('dCounter',r.counter);
+  document.querySelectorAll('.dBias').forEach(c=>c.checked=(r.bias||[]).includes(c.value));
+  document.getElementById('dCancel').style.display='inline-block';
+  document.getElementById('dTitle').textContent='编辑决策记录';
+  document.querySelector('nav button[data-tab=decision]').click(); window.scrollTo(0,0);
+}
+function editNote(id){
+  const r=load(K_N).find(x=>x.id===id); if(!r)return;
+  const s=(i,v)=>document.getElementById(i).value=v||'';
+  s('nId',r.id);s('nDate',r.date);s('nType',r.ntype||'二级债基');s('nStock',r.stock);s('nCode',r.code);
+  s('nOneLine',r.oneLine);s('nBusiness',r.business);s('nFinance',r.finance);s('nValuation',r.valuation);
+  s('nTrack',r.track);s('nFalsify',r.falsify);s('nConclusion',r.conclusion);s('nPlan',r.plan);
+  document.getElementById('nCancel').style.display='inline-block';
+  document.getElementById('nTitle').textContent='编辑研究笔记';
+  document.querySelector('nav button[data-tab=note]').click(); window.scrollTo(0,0);
+}
+
+/* ---------- 复盘 ---------- */
+function renderReview(){
+  const ds=load(K_D);
+  const need=ds.filter(d=>d.action!=='持有不动');
+  const open=need.filter(d=>!d.review), done=need.filter(d=>d.review);
+  const lucky=done.filter(d=>+d.review.pnl>0&&(d.review.verdict||'').includes('证伪')).length;
+  const avgE=ds.length?(ds.reduce((s,d)=>s+(+d.emotion||3),0)/ds.length).toFixed(1):'—';
+  document.getElementById('statBoxes').innerHTML=`
+    <div class="stat"><div class="num">${ds.length}</div><div class="lab">总决策数</div></div>
+    <div class="stat"><div class="num">${open.length}</div><div class="lab">待复盘</div></div>
+    <div class="stat"><div class="num">${avgE}</div><div class="lab">平均下单情绪</div></div>
+    <div class="stat"><div class="num">${lucky}</div><div class="lab">⚠️ 运气单（赚钱但逻辑错）</div></div>
+    <div class="stat"><div class="num">${load(K_N).length}</div><div class="lab">研究笔记数</div></div>`;
+  const el=document.getElementById('reviewList');
+  if(!need.length){el.innerHTML='<div class="empty">暂无需要复盘的交易</div>';return;}
+  el.innerHTML=need.map(d=>`<div class="entry">
+    <div class="top"><div class="name">${esc(d.stock)} <span class="tag asset">${esc(d.asset||'')}</span><span class="tag ${actionTag(d.action)}">${esc(d.action)}</span>
+      ${d.review?'<span class="tag closed">已复盘</span>':'<span class="tag open">待复盘</span>'}</div>
+      <div class="date">${d.date}</div></div>
+    ${d.review?`<div class="logic">盈亏 <b>${esc(d.review.pnl)}%</b> ｜ 逻辑${esc(d.review.verdict)} ｜ 决策评分 ${esc(d.review.score)}/5<br>教训：${esc(d.review.lesson)||'—'}</div>`
+      :`<div class="ops"><button class="btn small" onclick="fillReview('${d.id}')">📋 填写复盘</button></div>`}
+    ${d.review?`<div class="ops"><button class="btn small ghost" onclick="fillReview('${d.id}')">✏️ 修改复盘</button></div>`:''}
+  </div>`).join('');
+}
+function fillReview(id){
+  const arr=load(K_D); const d=arr.find(x=>x.id===id); if(!d)return;
+  const pnl=prompt('盈亏 %（如 4.5 或 -2）：',d.review?d.review.pnl:'');
+  if(pnl===null)return;
+  const v=prompt('当初逻辑兑现了吗？输入序号：\n1=完全兑现  2=部分兑现  3=证伪(但赚钱/运气)  4=证伪(亏损)',d.review?'':'1');
+  if(v===null)return;
+  const map={'1':'完全兑现','2':'部分兑现','3':'证伪(运气)','4':'证伪(亏损)'};
+  const score=prompt('决策质量评分 1-5（不看盈亏，看信息/逻辑/仓位/纪律）：',d.review?d.review.score:'');
+  if(score===null)return;
+  const lesson=prompt('这笔交易教会我的一件事：',d.review?d.review.lesson:'')||'';
+  d.review={pnl:pnl.trim(),verdict:map[v.trim()]||v.trim(),score:score.trim(),lesson:lesson.trim()};
+  d.up=Date.now();
+  save(K_D,arr); renderReview(); toast('✅ 复盘已记录'); scheduleSync();
+}
+
+/* ---------- 导出 ---------- */
+function download(name,content,mime){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type:mime}));
+  a.download=name; a.click(); URL.revokeObjectURL(a.href);
+}
+function exportMD(id,type){
+  if(type==='decision'){
+    const r=load(K_D).find(x=>x.id===id); if(!r)return;
+    const snap=[r.y10?('10Y国债 '+r.y10+'%'):'',r.equity,r.nav].filter(Boolean).join(' ｜ ');
+    let md=`## 【${r.date}】${r.action} —— ${r.stock} ${r.code}（${r.asset||''}）\n\n`+
+    `- 操作后占组合：${r.weight||'—'}% ｜ 赚什么钱：${r.money} ｜ 持有周期：${r.period||'—'}\n`+
+    (snap?`- 市场快照：${snap}\n`:'')+`\n`+
+    `**触发原因：** ${r.trigger||'—'}\n\n**核心逻辑：** ${r.logic||'—'}\n\n`+
+    `**止损/证伪：** ${r.stop||'—'}\n\n**止盈/再平衡：** ${r.target||'—'}\n\n`+
+    `**情绪：** ${r.emotion}/5 ｜ 锁一年也做：${r.oneYear} ｜ 受影响：${(r.bias||[]).join('、')||'无'}\n\n`+
+    `**反方观点：** ${r.counter||'—'}\n`;
+    if(r.review)md+=`\n### 复盘\n- 盈亏：${r.review.pnl}% ｜ 逻辑：${r.review.verdict} ｜ 评分：${r.review.score}/5\n- 教训：${r.review.lesson||'—'}\n`;
+    download(`决策_${r.stock}_${r.date}.md`,md,'text/markdown');
+  }else{
+    const r=load(K_N).find(x=>x.id===id); if(!r)return;
+    const md=`# 研究笔记：${r.stock} ${r.code}（${r.ntype||''}）\n\n> ${r.date} ｜ 结论：${r.conclusion}\n\n`+
+    `## 一句话结论\n${r.oneLine}\n\n## 基本面画像\n${r.business||'—'}\n\n`+
+    `## 业绩与风险体检\n${r.finance||'—'}\n\n## 当前位置与预期差\n${r.valuation||'—'}\n\n`+
+    `## 关键跟踪指标\n${r.track||'—'}\n\n## 风险与证伪条件 ⚠️\n${r.falsify||'—'}\n\n## 操作计划\n${r.plan||'—'}\n`;
+    download(`研究_${r.stock}_${r.date}.md`,md,'text/markdown');
+  }
+  toast('📄 已导出 Markdown');
+}
+function exportJSON(){
+  download(`投资日记备份_${today()}.json`,
+    JSON.stringify({decisions:load(K_D),notes:load(K_N),deleted:loadObj(K_DEL),exportedAt:new Date().toISOString()},null,2),
+    'application/json');
+  toast('⬇️ 备份已下载，请妥善保存');
+}
+function importJSON(input){
+  const f=input.files[0]; if(!f)return;
+  const fr=new FileReader();
+  fr.onload=()=>{try{
+    const d=JSON.parse(fr.result);
+    if(!confirm(`将导入 ${ (d.decisions||[]).length } 条决策、${ (d.notes||[]).length } 条笔记，并与现有记录合并（同ID取较新）。继续？`))return;
+    mergeIntoLocal(d);
+    renderHistory(); renderReview(); renderCal(); toast('✅ 导入完成'); scheduleSync();
+  }catch(e){alert('文件格式不对：'+e.message);}};
+  fr.readAsText(f); input.value='';
+}
+
+/* ============================================================
+   ☁️ GitHub 云同步
+   数据文件 data.json 存于用户私有仓库，结构：
+   {decisions:[], notes:[], deleted:{id:ts}, savedAt}
+============================================================ */
+const API='https://api.github.com';
+function cfg(){return JSON.parse(localStorage.getItem(K_CFG)||'null');}
+function setChip(state,msg){
+  const c=document.getElementById('syncChip');
+  c.className=state;
+  c.textContent={ok:'☁️ 已同步 '+(msg||''),syncing:'☁️ 同步中…',err:'☁️ 同步失败',off:'☁️ 未配置同步'}[state];
+  if(state==='err'&&msg)c.title=msg;
+}
+function setStatus(msg,good){
+  const el=document.getElementById('sStatus');
+  if(el){el.textContent=msg; el.style.color=good?'var(--green)':'var(--accent)';}
+}
+function initSyncPanel(){
+  const c=cfg();
+  if(c){document.getElementById('sToken').value=c.token;document.getElementById('sRepo').value=c.repo;
+    setStatus(`已连接：${c.user}/${c.repo}`,true);}
+}
+async function gh(path,opt={}){
+  const c=cfg(); if(!c)throw new Error('未配置');
+  const r=await fetch(API+path,{...opt,headers:{
+    'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json',
+    'X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});
+  if(r.status===404)return {status:404};
+  if(!r.ok){const t=await r.text();throw new Error(`GitHub ${r.status}: ${t.slice(0,120)}`);}
+  return {status:r.status,json:await r.json()};
+}
+function b64e(s){const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i++)bin+=String.fromCharCode(b[i]);return btoa(bin);}
+function b64d(s){const bin=atob(s.replace(/\s/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u);}
+
+async function saveSyncCfg(){
+  const token=document.getElementById('sToken').value.trim();
+  const repo=(document.getElementById('sRepo').value.trim()||'my-journal-data').replace(/[^\w.-]/g,'-');
+  if(!token){setStatus('请先粘贴 GitHub 令牌');return;}
+  setStatus('正在验证令牌…',true);
+  try{
+    const r=await fetch(API+'/user',{headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'}});
+    if(!r.ok)throw new Error('令牌无效或没有权限（'+r.status+'）');
+    const user=(await r.json()).login;
+    localStorage.setItem(K_CFG,JSON.stringify({token,repo,user}));
+    setStatus(`✅ 验证成功，账号：${user}。正在首次同步…`,true);
+    await syncNow(true);
+    initSyncPanel();
+  }catch(e){setStatus('❌ '+e.message);setChip('err',e.message);}
+}
+function clearSyncCfg(){
+  if(!confirm('断开本机同步？（云端数据不受影响，重新填令牌即可恢复）'))return;
+  localStorage.removeItem(K_CFG);setChip('off');setStatus('已断开');
+  document.getElementById('sToken').value='';
+}
+
+async function ensureRepo(){
+  const c=cfg();
+  const r=await gh(`/repos/${c.user}/${c.repo}`);
+  if(r.status!==404)return;
+  const cr=await gh('/user/repos',{method:'POST',body:JSON.stringify({
+    name:c.repo,private:true,auto_init:true,description:'我的投资决策日记数据（自动同步）'})});
+  if(cr.status===404)throw new Error('创建仓库失败');
+  await new Promise(s=>setTimeout(s,1500));
+}
+async function pullRemote(){
+  const c=cfg();
+  const r=await gh(`/repos/${c.user}/${c.repo}/contents/data.json`);
+  if(r.status===404)return {data:null,sha:null};
+  return {data:JSON.parse(b64d(r.json.content)),sha:r.json.sha};
+}
+function newer(a,b){return (a.up||+a.id||0)>=(b.up||+b.id||0)?a:b;}
+function mergeIntoLocal(remote){
+  if(!remote)return;
+  const del={...loadObj(K_DEL)};
+  Object.entries(remote.deleted||{}).forEach(([id,ts])=>{if(!del[id]||ts>del[id])del[id]=ts;});
+  const mergeArr=(localArr,remoteArr)=>{
+    const m=new Map();
+    [...(remoteArr||[]),...localArr].forEach(r=>{
+      const prev=m.get(r.id); m.set(r.id,prev?newer(r,prev):r);});
+    for(const [id,ts] of Object.entries(del)){
+      const r=m.get(id);
+      if(r&&ts>=(r.up||+r.id||0))m.delete(id);
+    }
+    return [...m.values()].sort((a,b)=>b.date===a.date?(b.id>a.id?1:-1):(b.date>a.date?1:-1));
+  };
+  save(K_D,mergeArr(load(K_D),remote.decisions));
+  save(K_N,mergeArr(load(K_N),remote.notes));
+  // 清理 90 天前的删除标记
+  const cut=Date.now()-90*864e5;
+  Object.keys(del).forEach(id=>{if(del[id]<cut)delete del[id];});
+  save(K_DEL,del);
+}
+let syncTimer=null,syncing=false;
+function scheduleSync(){
+  if(!cfg())return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>syncNow(false),2000);
+}
+async function syncNow(manual){
+  if(!cfg()){if(manual)setStatus('请先保存同步设置');return;}
+  if(syncing){scheduleSync();return;}
+  syncing=true; setChip('syncing');
+  try{
+    await ensureRepo();
+    let {data:remote,sha}=await pullRemote();
+    mergeIntoLocal(remote);
+    const payload=JSON.stringify({decisions:load(K_D),notes:load(K_N),deleted:loadObj(K_DEL),savedAt:new Date().toISOString()},null,1);
+    const remoteStr=remote?JSON.stringify({decisions:remote.decisions,notes:remote.notes,deleted:remote.deleted,savedAt:remote.savedAt},null,1):null;
+    const c=cfg();
+    if(payload!==remoteStr){
+      const body={message:'日记同步 '+new Date().toLocaleString('zh-CN'),content:b64e(payload)};
+      if(sha)body.sha=sha;
+      try{
+        await gh(`/repos/${c.user}/${c.repo}/contents/data.json`,{method:'PUT',body:JSON.stringify(body)});
+      }catch(e){
+        if(/409|does not match/.test(e.message)){ // 并发冲突：重拉再推一次
+          const again=await pullRemote(); mergeIntoLocal(again.data);
+          const p2=JSON.stringify({decisions:load(K_D),notes:load(K_N),deleted:loadObj(K_DEL),savedAt:new Date().toISOString()},null,1);
+          await gh(`/repos/${c.user}/${c.repo}/contents/data.json`,{method:'PUT',body:JSON.stringify({message:'日记同步(重试)',content:b64e(p2),sha:again.sha})});
+        }else throw e;
+      }
+    }
+    const t=new Date();
+    setChip('ok',`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`);
+    if(manual)setStatus('✅ 同步成功 '+t.toLocaleTimeString('zh-CN'),true);
+    // 刷新当前可见页面
+    document.querySelectorAll('.panel.show').forEach(p=>{
+      if(p.id==='panel-history')renderHistory();
+      if(p.id==='panel-review')renderReview();
+      if(p.id==='panel-calendar')renderCal();
+    });
+  }catch(e){
+    setChip('err',e.message);
+    if(manual)setStatus('❌ '+e.message);
+  }finally{syncing=false;}
+}
+/* 启动时自动拉取；切回页面时（手机/电脑来回切换）也轻量同步 */
+if(cfg()){syncNow(false);}else{setChip('off');}
+let lastFocus=0;
+window.addEventListener('focus',()=>{
+  if(cfg()&&Date.now()-lastFocus>60000){lastFocus=Date.now();syncNow(false);}
+});
+</script>
+</body>
+</html>
