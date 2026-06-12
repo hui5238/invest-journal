@@ -115,6 +115,7 @@
   <button data-tab="decision" class="active">✍️ 记决策</button>
   <button data-tab="note">🔍 研究笔记</button>
   <button data-tab="market">📈 市场</button>
+  <button data-tab="style">🎯 风格</button>
   <button data-tab="calendar">📅 日历</button>
   <button data-tab="history">📚 历史</button>
   <button data-tab="review">📊 复盘</button>
@@ -263,6 +264,19 @@
   <div id="mktBody"><div class="empty">需要先在「☁️ 同步」页配置令牌，市场数据存放在你的私有数据仓库中，每晚自动更新。</div></div>
 </section>
 
+<!-- ============ 风格雷达 ============ -->
+<section class="panel" id="panel-style">
+  <div class="toolbar">
+    <span id="styDate" style="font-size:14px;color:var(--muted)"></span>
+    <button class="btn small ghost" style="margin-left:auto" onclick="loadStyle(true)">🔄 刷新</button>
+  </div>
+  <div class="rules">🎯 <b>怎么读：</b>「等效权益」是用最近60个交易日净值反推的<b>股票等效暴露</b>——基金净值的波动相当于多少股票仓位。
+    偏股转债的波动会被计入等效权益，所以它通常<b>高于</b>季报股票仓位，这个差额主要来自转债和杠杆，是真实的风险画像。
+    重点看两件事：① <b>趋势</b>（每月一个快照）——等效权益悄悄抬升说明基金在变激进；② <b>预警行</b>——月变化超5个百分点。
+    <b>R²低于0.5的行估计不可靠仅供参考。</b>纯债基金等效权益≈0，可感受方法误差量级。定位是风格雷达，不是持仓透视镜。</div>
+  <div id="styBody"><div class="empty">需要先在「☁️ 同步」页配置令牌。风格数据每晚随市场数据自动更新。</div></div>
+</section>
+
 <!-- ============ 日历 ============ -->
 <section class="panel" id="panel-calendar">
   <div class="card">
@@ -355,6 +369,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   if(b.dataset.tab==='calendar')renderCal();
   if(b.dataset.tab==='sync')initSyncPanel();
   if(b.dataset.tab==='market')loadMarket(false);
+  if(b.dataset.tab==='style')loadStyle(false);
   if(b.dataset.tab==='decision')prefillSnapshot();
 });
 function gotoSync(){document.querySelector('nav button[data-tab=sync]').click();}
@@ -876,6 +891,70 @@ function renderMarket(d){
       <p class="hint" style="margin-top:8px">近1月和回撤按分红调整后的净值计算；「距高点」为相对近8个月最高点的回撤。</p></div>
     ${d.errors&&d.errors.length?`<p class="hint">⚠️ 上次抓取的警告：${esc(d.errors.join('；'))}</p>`:''}`;
 }
+/* ---------- 🎯 风格雷达（style.json） ---------- */
+const K_STY='tj_style';
+let styFilter='混合债券型二级基金',stySearch='';
+async function loadStyle(force){
+  const cached=JSON.parse(localStorage.getItem(K_STY)||'null');
+  if(cached)renderStyle(cached);
+  if(!cfg())return;
+  if(cached&&!force&&cached._fetchedAt&&Date.now()-cached._fetchedAt<30*60*1000)return;
+  try{
+    document.getElementById('styDate').textContent='正在加载…';
+    const c=cfg();
+    const r=await gh(`/repos/${c.user}/${c.repo}/contents/market/style.json`);
+    if(r.status===404){document.getElementById('styDate').textContent='风格数据还没生成（每晚自动计算）';return;}
+    const data=JSON.parse(b64d(r.json.content));
+    data._fetchedAt=Date.now();
+    localStorage.setItem(K_STY,JSON.stringify(data));
+    renderStyle(data);
+  }catch(e){document.getElementById('styDate').textContent='加载失败：'+e.message;}
+}
+function renderStyle(d){
+  document.getElementById('styDate').textContent=
+    `窗口 ${d.window} 个交易日 ｜ 更新于 ${d.updated} ｜ 共 ${d.funds.length} 只`;
+  const types=[...new Set(d.funds.map(f=>f.wtype).filter(Boolean))];
+  const list=d.funds.filter(f=>(!styFilter||f.wtype===styFilter)&&
+    (!stySearch||(f.name+f.code).toLowerCase().includes(stySearch)));
+  const alerts=d.funds.filter(f=>f.alert);
+  const trend=f=>(f.hist||[]).map(h=>h[1]).join('→');
+  const diffCell=f=>{
+    if(!f.rep||f.rep.stock==null)return '<span style="color:var(--muted)">—</span>';
+    const diff=+(f.eq-f.rep.stock).toFixed(1);
+    const warn=Math.abs(diff)>=8&&f.r2>=0.5;
+    return `<span style="${warn?'color:var(--accent);font-weight:bold':''}">${diff>0?'+':''}${diff}</span>`;
+  };
+  document.getElementById('styBody').innerHTML=`
+    ${alerts.length?`<div class="card"><h2>⚠️ 漂移预警（${alerts.length} 只）</h2>
+      ${alerts.map(f=>`<div class="entry" style="padding:10px 14px"><b>${esc(f.name)}</b>
+        <span class="tag asset">${esc(f.wtype)}</span> ${esc(f.alert)}
+        ｜ 权益趋势 ${trend(f)} ｜ R² ${f.r2}</div>`).join('')}</div>`:''}
+    <div class="card"><h2>风格估计</h2>
+      <div class="toolbar" style="margin:10px 0">
+        <input type="text" id="stySearchBox" value="${esc(stySearch)}" placeholder="🔎 搜基金"
+          style="flex:1;min-width:140px;font-family:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:16px"
+          oninput="stySearch=this.value.trim().toLowerCase();renderStyle(JSON.parse(localStorage.getItem(K_STY)));document.getElementById('stySearchBox').focus();">
+        <select style="width:auto" onchange="styFilter=this.value;renderStyle(JSON.parse(localStorage.getItem(K_STY)))">
+          <option value="">全部类型</option>
+          ${types.map(t=>`<option ${t===styFilter?'selected':''}>${esc(t)}</option>`).join('')}
+        </select>
+      </div>
+      <div style="max-height:520px;overflow-y:auto;overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px">
+        <tr style="color:var(--muted);text-align:right"><th style="text-align:left;padding:4px">基金</th>
+          <th>等效权益%</th><th>季报股票%</th><th>差异pp</th><th>转债%</th><th>R²</th><th style="text-align:left;padding-left:10px">权益趋势</th></tr>
+        ${list.map(f=>`<tr style="border-top:1px solid var(--line);text-align:right;${f.alert?'background:#fdf6ec':''}">
+          <td style="text-align:left;padding:5px 4px">${esc(f.name)} <small style="color:var(--muted)">${f.code}</small>${f.alert?' ⚠️':''}</td>
+          <td><b>${f.eq}</b></td>
+          <td style="color:var(--muted)">${f.rep&&f.rep.stock!=null?f.rep.stock.toFixed(1):'—'}</td>
+          <td>${diffCell(f)}</td>
+          <td>${f.cb}</td>
+          <td style="color:${f.r2>=0.5?'inherit':'var(--muted)'}">${f.r2}</td>
+          <td style="text-align:left;padding-left:10px;color:var(--muted);font-size:12px">${trend(f)}</td></tr>`).join('')}
+      </table></div>
+      <p class="hint" style="margin-top:8px">季报股票仓位来自基金定期报告（${list[0]&&list[0].rep?'最新 '+esc(list[0].rep.d):'季度更新'}）；回归估计每日更新。纯债基金回归权益应接近 0，可用来感受方法的误差量级。</p></div>`;
+}
+
 /* 决策表单的市场快照自动预填 */
 function prefillSnapshot(){
   const d=JSON.parse(localStorage.getItem(K_MKT)||'null'); if(!d)return;
