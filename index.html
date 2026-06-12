@@ -918,11 +918,21 @@ function renderStyle(d){
     (!stySearch||(f.name+f.code).toLowerCase().includes(stySearch)));
   const alerts=d.funds.filter(f=>f.alert);
   const trend=f=>(f.hist||[]).map(h=>h[1]).join('→');
-  const diffCell=f=>{
-    if(!f.rep||f.rep.stock==null)return '<span style="color:var(--muted)">—</span>';
-    const diff=+(f.eq-f.rep.stock).toFixed(1);
-    const warn=Math.abs(diff)>=8&&f.r2>=0.5;
-    return `<span style="${warn?'color:var(--accent);font-weight:bold':''}">${diff>0?'+':''}${diff}</span>`;
+  const detail=f=>{
+    const es=f.eqStyle||[];
+    const secBars=(f.sectors||[]).map(([n,p])=>{
+      const w=Math.min(100,p/Math.max(0.1,(f.sectors[0]||[,1])[1])*100);
+      return `<div style="display:grid;grid-template-columns:72px 1fr 50px;gap:8px;align-items:center;font-size:13px">
+        <span>${esc(n)}</span><div><div style="width:${w}%;height:9px;background:var(--blue);opacity:.7;border-radius:3px"></div></div>
+        <span style="text-align:right">${p}%</span></div>`;}).join('');
+    return `<div style="padding:10px 6px;background:#faf8f3;border-radius:8px;font-size:13px;line-height:1.9">
+      <b>权益结构：</b>大盘 ${es[0]??'—'}% ｜ 中小盘 ${es[1]??'—'}% ｜ 红利 ${es[2]??'—'}% ｜ 转债 ${f.cb}% ｜ 债券 ${f.bond}%<br>
+      <b>风险收益：</b>近60日α(超额) ${f.alpha>0?'+':''}${f.alpha}% ｜ 年化波动率 ${f.vol}% ｜ 夏普 ${f.sharpe??'—'} ｜ 债券久期 ${f.dur??'—（权益/转债占比高，不可靠）'} 年<br>
+      <b>季报对照：</b>${f.rep&&f.rep.stock!=null?`股票 ${f.rep.stock.toFixed(1)}%（${esc(f.rep.d)}），与等效权益差 ${(f.eq-f.rep.stock).toFixed(1)}pp（差额≈转债+杠杆+调仓）`:'暂无季报数据'}<br>
+      ${f.alert?`<b style="color:var(--accent)">⚠️ ${esc(f.alert)}</b><br>`:''}
+      ${f.sectors&&f.sectors.length?`<b>行业倾向</b>（权益部分的大类暴露，占净值%，二层R² ${f.secR2}）：${secBars}`
+        :'<span style="color:var(--muted)">行业倾向：等效权益过低或R²不足，不予估计（避免假精度）</span>'}
+    </div>`;
   };
   document.getElementById('styBody').innerHTML=`
     ${alerts.length?`<div class="card"><h2>⚠️ 漂移预警（${alerts.length} 只）</h2>
@@ -939,20 +949,25 @@ function renderStyle(d){
           ${types.map(t=>`<option ${t===styFilter?'selected':''}>${esc(t)}</option>`).join('')}
         </select>
       </div>
-      <div style="max-height:520px;overflow-y:auto;overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px">
-        <tr style="color:var(--muted);text-align:right"><th style="text-align:left;padding:4px">基金</th>
-          <th>等效权益%</th><th>季报股票%</th><th>差异pp</th><th>转债%</th><th>R²</th><th style="text-align:left;padding-left:10px">权益趋势</th></tr>
-        ${list.map(f=>`<tr style="border-top:1px solid var(--line);text-align:right;${f.alert?'background:#fdf6ec':''}">
+      <div style="max-height:560px;overflow-y:auto;overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:620px">
+        <tr style="color:var(--muted);text-align:right"><th style="text-align:left;padding:4px">基金（点击行展开明细）</th>
+          <th>等效权益%</th><th>季报%</th><th>转债%</th><th>久期y</th><th>α60日%</th><th>R²</th><th style="text-align:left;padding-left:10px">权益趋势</th></tr>
+        ${list.map(f=>`<tr style="border-top:1px solid var(--line);text-align:right;cursor:pointer;${f.alert?'background:#fdf6ec':''}"
+            onclick="const x=document.getElementById('sd-${f.code}');x.style.display=x.style.display==='none'?'':'none'">
           <td style="text-align:left;padding:5px 4px">${esc(f.name)} <small style="color:var(--muted)">${f.code}</small>${f.alert?' ⚠️':''}</td>
           <td><b>${f.eq}</b></td>
           <td style="color:var(--muted)">${f.rep&&f.rep.stock!=null?f.rep.stock.toFixed(1):'—'}</td>
-          <td>${diffCell(f)}</td>
           <td>${f.cb}</td>
+          <td>${f.dur??'—'}</td>
+          <td style="color:${f.alpha>0?'var(--accent)':f.alpha<0?'var(--green)':'inherit'}">${f.alpha>0?'+':''}${f.alpha??'—'}</td>
           <td style="color:${f.r2>=0.5?'inherit':'var(--muted)'}">${f.r2}</td>
-          <td style="text-align:left;padding-left:10px;color:var(--muted);font-size:12px">${trend(f)}</td></tr>`).join('')}
+          <td style="text-align:left;padding-left:10px;color:var(--muted);font-size:12px">${trend(f)}</td></tr>
+        <tr id="sd-${f.code}" style="display:none"><td colspan="8" style="padding:4px 8px">${detail(f)}</td></tr>`).join('')}
       </table></div>
-      <p class="hint" style="margin-top:8px">季报股票仓位来自基金定期报告（${list[0]&&list[0].rep?'最新 '+esc(list[0].rep.d):'季度更新'}）；回归估计每日更新。纯债基金回归权益应接近 0，可用来感受方法的误差量级。</p></div>`;
+      <p class="hint" style="margin-top:8px">α=剥离全部市场暴露后近60日的累计超额收益（基金经理的真本事，含债券票息）；
+      久期=债券部分对10Y利率的敏感度，权益/转债占比过半的基金不估计；行业倾向只对等效权益≥8%且R²≥0.5的基金估计。
+      季报仓位季度更新，其余每日更新。</p></div>`;
 }
 
 /* 决策表单的市场快照自动预填 */
