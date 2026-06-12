@@ -835,6 +835,36 @@ let mktFilter='',mktSearch='',mktSort='pct';
 function renderMarket(d){
   document.getElementById('mktDate').textContent=`交易日 ${d.tradeDate} ｜ 数据更新于 ${d.updated}`;
   const el=document.getElementById('mktBody');
+  const cp=d.compass;
+  let compassHtml='';
+  if(cp){
+    const col=cp.lean==='growth'?'var(--accent)':cp.lean==='value'?'var(--green)':'var(--gold)';
+    const pts=cp.series.filter(s=>s[1]!=null);
+    const lo=Math.min(...pts.map(s=>Math.min(s[1],s[2]??s[1]))), hi=Math.max(...pts.map(s=>Math.max(s[1],s[2]??s[1])));
+    const X=i=>(i/(pts.length-1)*600).toFixed(1), Y=v=>(74-(v-lo)/(hi-lo+1e-9)*68).toFixed(1);
+    const line=a=>pts.map((s,i)=>`${X(i)},${Y(s[a])}`).join(' ');
+    const ma=pts.filter(s=>s[2]!=null).map((s,i,arr)=>`${(pts.indexOf(s)/(pts.length-1)*600).toFixed(1)},${Y(s[2])}`).join(' ');
+    const chip=(t)=>`<span style="display:inline-block;font-size:13px;padding:3px 12px;border:1px solid var(--line);border-radius:14px;background:#fcfbf8;margin:2px 4px 2px 0">${t}</span>`;
+    compassHtml=`<div class="card" style="border-left:4px solid ${col}">
+      <h2>🧭 风格罗盘 <span style="color:${col}">${esc(cp.state)}</span>
+        <small style="color:var(--muted);font-weight:normal">（已持续 ${cp.streak} 个交易日）</small></h2>
+      <p class="hint">科技成长（全指信息）÷ 红利价值（中证红利）比值 vs 60日均线 ｜ 趋势跟随，不预测拐点</p>
+      <div style="margin:6px 0 10px">
+        ${chip(`比值距60日线 ${cp.abv60>0?'+':''}${cp.abv60}%`)}
+        ${chip(`60日动量 ${cp.mom60>0?'+':''}${cp.mom60??'—'}pp`)}
+        ${chip(`20日动量 ${cp.mom20>0?'+':''}${cp.mom20??'—'}pp`)}
+        ${cp.tmt?chip(`TMT成交占比 ${cp.tmt.share}%${cp.tmt.pctl!=null?'（'+cp.tmt.pctl+'%分位）':''}`):''}
+        ${cp.dy10_20d!=null?chip(`10Y利率20日 ${cp.dy10_20d>0?'+':''}${cp.dy10_20d}bp`):''}
+      </div>
+      <svg viewBox="0 0 600 80" style="width:100%;height:80px;display:block">
+        <polyline points="${ma}" fill="none" stroke="#bbb" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <polyline points="${line(1)}" fill="none" stroke="${col}" stroke-width="2"/>
+      </svg>
+      <p class="hint" style="margin-top:2px">── 比值（近120个交易日） ┄┄ 60日均线</p>
+      ${(cp.notes||[]).map(x=>`<p style="font-size:13.5px;margin-top:4px">· ${esc(x)}</p>`).join('')}
+      <p class="hint" style="margin-top:8px">用法：站上60日线→增强仓位向成长篮（信息/通信倾向的基金）倾斜；跌破→向红利篮挪；临界区/动量背离→哑铃两头配。配合「🎯风格」页把基金分篮。</p>
+    </div>`;
+  }
   const rates=d.rates?`
     <div class="stats">
       <div class="stat"><div class="num">${d.rates.y10??'—'}</div><div class="lab">10Y 国债 %</div></div>
@@ -860,6 +890,7 @@ function renderMarket(d){
   else if(mktSort==='dd')funds.sort((a,b)=>(a.dd??999)-(b.dd??999));
   else funds.sort((a,b)=>(b.pct??-999)-(a.pct??-999));
   el.innerHTML=`
+    ${compassHtml}
     ${rates}
     <div class="stats">${idx}</div>
     <div class="card"><h2>申万一级行业（${esc(d.industriesSrc||'')}）</h2><p class="hint">交易日 ${d.tradeDate} 涨跌幅</p>${ind||'<div class="empty">暂无</div>'}</div>
