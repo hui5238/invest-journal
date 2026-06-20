@@ -116,6 +116,7 @@
   <button data-tab="note">🔍 研究笔记</button>
   <button data-tab="market">📈 市场</button>
   <button data-tab="style">🎯 风格</button>
+  <button data-tab="dashboard">🧭 风格盘</button>
   <button data-tab="calendar">📅 日历</button>
   <button data-tab="history">📚 历史</button>
   <button data-tab="review">📊 复盘</button>
@@ -277,6 +278,48 @@
   <div id="styBody"><div class="empty">需要先在「☁️ 同步」页配置令牌。风格数据每晚随市场数据自动更新。</div></div>
 </section>
 
+<!-- ============ 风格盘（触发器月度盯盘） ============ -->
+<section class="panel" id="panel-dashboard">
+  <div class="card">
+    <h2>🧭 风格切换 · 触发器月度盯盘表</h2>
+    <p class="hint">成长 ⇄ 价值。<b>估值极端是"易燃"信号，需触发器点火才反转</b>——别把"极端"当卖出信号，盯的是有没有点火。每月更新一次，随日记自动云同步。</p>
+    <div class="row3">
+      <div><label>盯盘月份 *</label><input type="month" id="bMonth"></div>
+      <div><label>填报人</label><input type="text" id="bWho" placeholder="姓名"></div>
+      <div><label>成长/价值 Z-score</label><input type="text" id="bZ" placeholder="如 +3.14"></div>
+    </div>
+
+    <h3>一、五大触发器监控</h3>
+    <div style="overflow-x:auto">
+      <table id="bGrid" style="width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px">
+        <thead><tr style="text-align:left">
+          <th style="padding:7px 8px;width:120px">触发器</th>
+          <th style="padding:7px 8px;width:200px">关注什么</th>
+          <th style="padding:7px 8px">本月状态 / 读数</th>
+          <th style="padding:7px 8px;width:96px">灯</th>
+          <th style="padding:7px 8px;width:64px">较上月</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="hint" style="margin-top:8px">灯：🟢绿=利价值/中性偏稳 ｜ 🟡黄=边际变化需留意 ｜ 🔴红=极端/脆弱 ｜ ⚪灰=中性。较上月：↑升温 →持平 ↓降温</p>
+
+    <h3>二、左侧加仓扳机（勾选已触发项）</h3>
+    <div id="bTriggers"></div>
+    <div id="bVerdict" style="margin-top:12px;border-radius:10px;padding:14px 18px;font-size:15px;border:2px solid var(--line)"></div>
+
+    <h3>三、综合判断 / 本月操作</h3>
+    <textarea id="bConcl" style="min-height:84px" placeholder="结合上表，本月对成长/价值的判断与再平衡动作（如：维持低权益Beta+债底仓，价值仓向低位顺周期倾斜，暂不加成长……）"></textarea>
+
+    <button type="button" class="btn" onclick="saveDash()">💾 保存本月</button>
+  </div>
+  <div class="card">
+    <h2>📚 历史盯盘</h2>
+    <p class="hint">点任意月份可调出该月快照编辑。原则：三个扳机出现前保持耐心、守低权益Beta+债底仓；扳机越多，左侧加价值仓依据越强。</p>
+    <div id="bHistory"><div class="empty">还没有盯盘记录</div></div>
+  </div>
+</section>
+
 <!-- ============ 日历 ============ -->
 <section class="panel" id="panel-calendar">
   <div class="card">
@@ -350,7 +393,7 @@
 <div id="toast"></div>
 
 <script>
-const K_D='tj_decisions', K_N='tj_notes', K_DEL='tj_deleted', K_CFG='tj_synccfg';
+const K_D='tj_decisions', K_N='tj_notes', K_DEL='tj_deleted', K_CFG='tj_synccfg', K_DASH='tj_dashboard';
 const load=k=>JSON.parse(localStorage.getItem(k)||'[]');
 const loadObj=k=>JSON.parse(localStorage.getItem(k)||'{}');
 const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
@@ -370,6 +413,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   if(b.dataset.tab==='sync')initSyncPanel();
   if(b.dataset.tab==='market')loadMarket(false);
   if(b.dataset.tab==='style')loadStyle(false);
+  if(b.dataset.tab==='dashboard')initDash();
   if(b.dataset.tab==='decision')prefillSnapshot();
 });
 function gotoSync(){document.querySelector('nav button[data-tab=sync]').click();}
@@ -657,7 +701,7 @@ function exportMD(id,type){
 }
 function exportJSON(){
   download(`投资日记备份_${today()}.json`,
-    JSON.stringify({decisions:load(K_D),notes:load(K_N),deleted:loadObj(K_DEL),exportedAt:new Date().toISOString()},null,2),
+    JSON.stringify({decisions:load(K_D),notes:load(K_N),dashboard:load(K_DASH),deleted:loadObj(K_DEL),exportedAt:new Date().toISOString()},null,2),
     'application/json');
   toast('⬇️ 备份已下载，请妥善保存');
 }
@@ -760,6 +804,7 @@ function mergeIntoLocal(remote){
   };
   save(K_D,mergeArr(load(K_D),remote.decisions));
   save(K_N,mergeArr(load(K_N),remote.notes));
+  save(K_DASH,mergeArr(load(K_DASH),remote.dashboard));
   // 清理 90 天前的删除标记
   const cut=Date.now()-90*864e5;
   Object.keys(del).forEach(id=>{if(del[id]<cut)delete del[id];});
@@ -779,8 +824,8 @@ async function syncNow(manual){
     await ensureRepo();
     let {data:remote,sha}=await pullRemote();
     mergeIntoLocal(remote);
-    const payload=JSON.stringify({decisions:load(K_D),notes:load(K_N),deleted:loadObj(K_DEL),savedAt:new Date().toISOString()},null,1);
-    const remoteStr=remote?JSON.stringify({decisions:remote.decisions,notes:remote.notes,deleted:remote.deleted,savedAt:remote.savedAt},null,1):null;
+    const payload=JSON.stringify({decisions:load(K_D),notes:load(K_N),dashboard:load(K_DASH),deleted:loadObj(K_DEL),savedAt:new Date().toISOString()},null,1);
+    const remoteStr=remote?JSON.stringify({decisions:remote.decisions,notes:remote.notes,dashboard:remote.dashboard,deleted:remote.deleted,savedAt:remote.savedAt},null,1):null;
     const c=cfg();
     if(payload!==remoteStr){
       const body={message:'日记同步 '+new Date().toLocaleString('zh-CN'),content:b64e(payload)};
@@ -790,7 +835,7 @@ async function syncNow(manual){
       }catch(e){
         if(/409|does not match/.test(e.message)){ // 并发冲突：重拉再推一次
           const again=await pullRemote(); mergeIntoLocal(again.data);
-          const p2=JSON.stringify({decisions:load(K_D),notes:load(K_N),deleted:loadObj(K_DEL),savedAt:new Date().toISOString()},null,1);
+          const p2=JSON.stringify({decisions:load(K_D),notes:load(K_N),dashboard:load(K_DASH),deleted:loadObj(K_DEL),savedAt:new Date().toISOString()},null,1);
           await gh(`/repos/${c.user}/${c.repo}/contents/data.json`,{method:'PUT',body:JSON.stringify({message:'日记同步(重试)',content:b64e(p2),sha:again.sha})});
         }else throw e;
       }
@@ -803,6 +848,7 @@ async function syncNow(manual){
       if(p.id==='panel-history')renderHistory();
       if(p.id==='panel-review')renderReview();
       if(p.id==='panel-calendar')renderCal();
+      if(p.id==='panel-dashboard')renderDashHistory();
     });
   }catch(e){
     setChip('err',e.message);
@@ -999,6 +1045,139 @@ function renderStyle(d){
       <p class="hint" style="margin-top:8px">α=剥离全部市场暴露后近60日的累计超额收益（基金经理的真本事，含债券票息）；
       久期=债券部分对10Y利率的敏感度，权益/转债占比过半的基金不估计；行业倾向只对等效权益≥8%且R²≥0.5的基金估计。
       季报仓位季度更新，其余每日更新。</p></div>`;
+}
+
+/* ============================================================
+   🧭 风格切换·触发器月度盯盘（数据随 data.json 云同步）
+============================================================ */
+const DASH_ROWS=[
+ {k:'① 货币流动性', w:'货币政策方向、利率、海外流动性（美联储/油价/通胀）'},
+ {k:'② 盈利相对优势', w:'成长 vs 价值 盈利增速；中报/季报景气验证'},
+ {k:'③ 估值价差', w:'成长/价值 Z-score；科技拥挤度/成交占比/PE分位'},
+ {k:'④ 政策/产业事件', w:'重大改革/监管/产业政策、技术突破（导火索）'},
+ {k:'⑤ 增量资金', w:'增量资金性质：外资/险资/ETF/杠杆；解禁/IPO'},
+];
+const DASH_TRIGGERS=[
+ ['① 货币/流动性方向确认转向','降息/宽松信号确立，或紧缩预期证伪 —— 贴现率拐点'],
+ ['② 成长盈利相对优势证伪','中报/季报显示高景气成长(AI链等)增速不及预期，价值景气相对改善'],
+ ['③ 估值价差从极端回归','成长/价值 Z-score 从极端高位明显回落（如跌破 +1.5σ）'],
+];
+const DASH_BASELINE={  // 2026-06 基线，首次打开自动带入
+ zscore:'+3.14',
+ rows:[
+  {s:'油价高→通胀→美联储转鹰，流动性收紧空间受压', light:'yel', trend:'↑'},
+  {s:'6月中报预告期，高景气成长(AI链)尚未证伪', light:'grn', trend:'→'},
+  {s:'Z=+3.14史无前例；科技成交占比99%分位、科创50 PE166倍', light:'red', trend:'↑'},
+  {s:'AI产业趋势未破，无明确反转导火索', light:'gry', trend:'→'},
+  {s:'存量博弈，融资或放缓，6月解禁+IPO虹吸', light:'yel', trend:'↑'},
+ ],
+ triggers:[false,false,false],
+ conclusion:''
+};
+const LCOL={red:'var(--accent)',yel:'var(--gold)',grn:'var(--green)',gry:'#9a9488'};
+const LTXT={red:'🔴 红',yel:'🟡 黄',grn:'🟢 绿',gry:'⚪ 灰'};
+function curBMonth(){return document.getElementById('bMonth').value;}
+function dashByMonth(m){return load(K_DASH).find(x=>x.id===m);}
+
+function buildDashForm(data){
+  // 表格行
+  const tb=document.querySelector('#bGrid tbody'); tb.innerHTML='';
+  DASH_ROWS.forEach((r,i)=>{
+    const dr=(data.rows&&data.rows[i])||{s:'',light:'gry',trend:'→'};
+    const lopt=Object.keys(LTXT).map(c=>`<option value="${c}" ${c===dr.light?'selected':''}>${LTXT[c]}</option>`).join('');
+    const topt=['↑','→','↓'].map(t=>`<option ${t===dr.trend?'selected':''}>${t}</option>`).join('');
+    const tr=document.createElement('tr'); tr.style.borderTop='1px solid var(--line)';
+    tr.innerHTML=`<td style="padding:7px 8px;font-weight:bold;vertical-align:middle">${r.k}</td>
+      <td style="padding:7px 8px;color:var(--muted);font-size:12.5px;vertical-align:middle">${r.w}</td>
+      <td style="padding:7px 8px"><textarea class="bSt" style="min-height:46px">${esc(dr.s)}</textarea></td>
+      <td style="padding:7px 8px;vertical-align:middle"><select class="bLight" onchange="paintLight(this)" style="color:#fff;font-weight:bold;text-align:center">${lopt}</select></td>
+      <td style="padding:7px 8px;vertical-align:middle"><select class="bTrend" style="text-align:center">${topt}</select></td>`;
+    tb.appendChild(tr);
+  });
+  document.querySelectorAll('.bLight').forEach(paintLight);
+  // 扳机
+  const box=document.getElementById('bTriggers');
+  box.innerHTML=DASH_TRIGGERS.map((t,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:11px 14px;margin-bottom:8px;cursor:pointer;background:#fcfbf8">
+    <input type="checkbox" class="bTg" ${(data.triggers&&data.triggers[i])?'checked':''} style="width:18px;height:18px;margin-top:2px;accent-color:var(--accent)">
+    <span><b>${t[0]}</b><br><span style="color:var(--muted);font-size:12.5px">${t[1]}</span></span></label>`).join('');
+  document.querySelectorAll('.bTg').forEach(c=>c.onchange=updateVerdict);
+  document.getElementById('bZ').value=data.zscore||'';
+  document.getElementById('bWho').value=data.who||'';
+  document.getElementById('bConcl').value=data.conclusion||'';
+  updateVerdict();
+}
+function paintLight(sel){sel.style.background=LCOL[sel.value];}
+function updateVerdict(){
+  const n=[...document.querySelectorAll('.bTg')].filter(c=>c.checked).length;
+  const v=document.getElementById('bVerdict');
+  const sty={0:['var(--green)','#f0f5f0'],1:['var(--gold)','#faf6ec'],2:['var(--accent)','var(--accent-soft)']}[Math.min(n,2)];
+  v.style.borderColor=sty[0]; v.style.background=sty[1]; v.style.color=sty[0]; v.style.fontWeight='bold';
+  v.textContent = n===0 ? '✅ 0/3 扳机：保持耐心 — 守住低权益Beta+债底仓，不追成长、暂不重配价值'
+    : n===1 ? '⚠️ 1/3 扳机：小幅左侧 — 价值仓择机分批布局（低位顺周期/真低估），仍以守为主'
+    : `🔴 ${n}/3 扳机：加价值仓 — 触发器点火，纪律化提升价值/红利+顺周期暴露、降成长`;
+}
+function collectDash(){
+  return {
+    id:curBMonth(), type:'dashboard', up:Date.now(),
+    month:curBMonth(),
+    who:document.getElementById('bWho').value.trim(),
+    zscore:document.getElementById('bZ').value.trim(),
+    rows:[...document.querySelectorAll('.bSt')].map((t,i)=>({
+      s:t.value.trim(),
+      light:document.querySelectorAll('.bLight')[i].value,
+      trend:document.querySelectorAll('.bTrend')[i].value})),
+    triggers:[...document.querySelectorAll('.bTg')].map(c=>c.checked),
+    conclusion:document.getElementById('bConcl').value.trim()
+  };
+}
+function saveDash(){
+  if(!curBMonth()){toast('⚠️ 请先选择盯盘月份');return;}
+  const rec=collectDash();
+  let arr=load(K_DASH); const i=arr.findIndex(x=>x.id===rec.id);
+  if(i>-1)arr[i]=rec; else arr.push(rec);
+  arr.sort((a,b)=>a.id<b.id?1:-1);
+  save(K_DASH,arr); renderDashHistory(); toast('✅ 本月盯盘已保存'); scheduleSync();
+}
+function loadDashMonth(m){
+  document.getElementById('bMonth').value=m;
+  const rec=dashByMonth(m);
+  buildDashForm(rec||DASH_BASELINE);
+  document.querySelector('nav button[data-tab=dashboard]').click(); window.scrollTo(0,0);
+}
+function delDash(m){
+  if(!confirm('删除 '+m+' 的盯盘记录？'))return;
+  save(K_DASH,load(K_DASH).filter(x=>x.id!==m));
+  const del=loadObj(K_DEL); del[m]=Date.now(); save(K_DEL,del);
+  renderDashHistory(); toast('已删除'); scheduleSync();
+}
+const VTXT=n=>n>=2?`🔴 ${n}/3 加价值仓`:n===1?'⚠️ 1/3 小幅左侧':'✅ 0/3 保持耐心';
+function renderDashHistory(){
+  const arr=load(K_DASH).slice().sort((a,b)=>a.id<b.id?1:-1);
+  const el=document.getElementById('bHistory');
+  if(!arr.length){el.innerHTML='<div class="empty">还没有盯盘记录</div>';return;}
+  el.innerHTML=arr.map(r=>{
+    const n=(r.triggers||[]).filter(Boolean).length;
+    const lights=(r.rows||[]).map(x=>({red:'🔴',yel:'🟡',grn:'🟢',gry:'⚪'}[x.light]||'⚪')).join('');
+    return `<div class="entry">
+      <div class="top"><div class="name">${r.month||r.id} <span class="tag asset">Z ${esc(r.zscore||'—')}</span>
+        <span class="tag ${n>=2?'buy':n===1?'note':'hold'}">${VTXT(n)}</span></div>
+        <div class="date">${lights}${r.who?' · '+esc(r.who):''}</div></div>
+      ${r.conclusion?`<div class="logic">${esc(r.conclusion)}</div>`:''}
+      <div class="ops">
+        <button class="btn small ghost" onclick="loadDashMonth('${r.id}')">✏️ 打开/编辑</button>
+        <button class="btn small ghost" onclick="delDash('${r.id}')">🗑 删除</button>
+      </div></div>`;
+  }).join('');
+}
+function initDash(){
+  const mEl=document.getElementById('bMonth');
+  if(!mEl.value){
+    const d=new Date(); mEl.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    mEl.onchange=()=>{const rec=dashByMonth(curBMonth()); buildDashForm(rec||DASH_BASELINE);};
+    const rec=dashByMonth(curBMonth());
+    buildDashForm(rec||DASH_BASELINE);
+  }
+  renderDashHistory();
 }
 
 /* 决策表单的市场快照自动预填 */
