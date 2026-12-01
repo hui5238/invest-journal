@@ -98,7 +98,73 @@
   .dot.d{background:var(--accent);}
   .dot.n{background:var(--gold);}
   .day .cnt{position:absolute; top:4px; right:6px; font-size:11px; color:var(--accent); font-weight:bold;}
-  @media(max-width:600px){.day{min-height:44px; font-size:12px;}}
+  .dot.j{background:var(--blue);}
+  .day{cursor:pointer;}
+  nav{position:sticky; top:0; z-index:6; background:var(--bg); padding-top:8px; padding-bottom:8px;}
+  .jmaxim{background:#faf6ec; border:1px dashed var(--gold); border-radius:12px; padding:12px 16px; margin-bottom:12px;}
+  .jmaxim .lab{font-size:12px; color:var(--gold); letter-spacing:1px;}
+  .jmaxim .txt{font-size:16px; margin-top:2px;}
+  .joth{font-size:13.5px; color:#6b5d4f; background:#fcfbf8; border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin-bottom:12px;}
+  .joth b{color:var(--accent); font-weight:normal;}
+  .joth button{font-family:inherit; border:none; background:none; color:var(--blue); cursor:pointer; padding:0 4px;}
+  .jday{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:14px;}
+  .jday.edit{box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .jhead{display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:4px;}
+  .jdate{font-size:18px; font-weight:bold; letter-spacing:1px;}
+  .jdate small{font-weight:normal; color:var(--muted); margin-left:6px; letter-spacing:0;}
+  .jsum{color:#555; font-size:14px; margin-top:2px;}
+  .jgroup{font-size:12px; color:var(--muted); margin:10px 0 4px; letter-spacing:1px;}
+  .jchips{display:flex; flex-wrap:wrap; gap:6px;}
+  .jchip{font-family:inherit; font-size:13px; padding:4px 10px; border-radius:14px; border:1px dashed var(--line); background:transparent; color:#7a7468; cursor:pointer;}
+  .jchip.on,.jchip:hover{border-color:var(--accent); color:var(--accent); background:var(--accent-soft);}
+  .jsec{margin-top:12px;}
+  .jsec-h{font-size:14px; color:var(--accent); display:flex; align-items:center; gap:8px;}
+  .jsec-h .spacer{flex:1;}
+  .jsnap{font-size:14px; line-height:1.75; background:#fcfbf8; border-radius:8px; padding:8px 12px; margin-top:6px;}
+  .blk{display:flex; gap:4px; align-items:flex-start; margin-top:4px;}
+  .blk-main{flex:1; min-width:0;}
+  .blk-in{width:100%; font-family:inherit; font-size:15px; padding:5px 4px; border:none; border-bottom:1px solid transparent; border-radius:0; background:transparent; color:var(--ink);}
+  .blk-in:focus{outline:none; border-bottom-color:var(--line); background:#fcfbf8;}
+  .blk.done .blk-in{color:var(--muted); text-decoration:line-through;}
+  .iconbtn{border:none; background:transparent; cursor:pointer; color:var(--muted); font-size:15px; padding:4px 2px; line-height:1;}
+  .iconbtn.on{color:var(--gold);}
+  .btags{min-height:0;}
+  .tagmini{font-family:inherit; font-size:11px; color:var(--blue); background:#eef2f6; border:none; border-radius:8px; padding:0 6px; margin:2px 4px 0 0; cursor:pointer;}
+  .jline{font-size:14.5px; padding:2px 0; white-space:pre-wrap;}
+  .jline.done,.todo-done{color:var(--muted); text-decoration:line-through;}
+  .senti{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+  .senti button{font-family:inherit; font-size:13px; border:1px solid var(--line); background:#fff; border-radius:14px; padding:3px 10px; cursor:pointer; color:#555;}
+  .senti button.on{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .jlinks{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
+  .jlink{font-family:inherit; font-size:13px; border:1px solid var(--line); background:#fcfbf8; border-radius:14px; padding:4px 10px; cursor:pointer; color:var(--ink);}
+  .jlink:hover{border-color:var(--accent);}
+  .jmore{margin:8px 0 14px; font-size:14px; color:var(--muted);}
+  .jmore summary{cursor:pointer; color:var(--accent);}
+  #jFab{position:fixed; right:18px; bottom:calc(18px + env(safe-area-inset-bottom)); width:54px; height:54px; border-radius:50%;
+    border:none; background:var(--accent); color:#fff; font-size:32px; line-height:1; cursor:pointer; z-index:8;
+    box-shadow:0 4px 14px rgba(181,68,60,.35);}
+  #jQuick{display:none; position:fixed; inset:0; background:rgba(40,30,20,.35); z-index:20; align-items:flex-end; justify-content:center;}
+  #jQuick.show{display:flex;}
+  #jQuick .sheet{background:var(--card); width:min(560px,100%); border-radius:16px 16px 0 0; padding:16px 16px calc(22px + env(safe-area-inset-bottom));}
+  #jQuick .sheet input{font-size:16px; margin-top:10px;}
+  .jquick-h{display:flex; justify-content:space-between; align-items:center; font-size:16px;}
+  .jset-row{display:grid; grid-template-columns:auto 1fr 90px auto auto auto; gap:6px; align-items:center; margin:6px 0;}
+  .jset-row input[type=text]{padding:6px 8px;}
+  @media(min-width:700px){
+    #jQuick{align-items:center;}
+    #jQuick .sheet{border-radius:16px; margin-bottom:8vh;}
+  }
+  @media(max-width:600px){
+    .day{min-height:44px; font-size:12px;}
+    header h1{font-size:22px;}
+    .card,.jday{padding:14px;}
+    nav button{font-size:13px; padding:6px 10px;}
+    .jset-row{grid-template-columns:1fr 1fr; }
+    .blk-in{font-size:16px;}
+    .blk{flex-wrap:wrap;}
+    .blk .btn{margin-left:26px;}
+    body{padding-bottom:110px;}
+  }
 </style>
 </head>
 <body>
@@ -112,7 +178,8 @@
 </header>
 
 <nav>
-  <button data-tab="decision" class="active">✍️ 记决策</button>
+  <button data-tab="journal" class="active">📓 日记</button>
+  <button data-tab="decision">✍️ 记决策</button>
   <button data-tab="note">🔍 研究笔记</button>
   <button data-tab="market">📈 市场</button>
   <button data-tab="style">🎯 风格</button>
@@ -125,8 +192,26 @@
 
 <main>
 
+<!-- ============ 日记 ============ -->
+<section class="panel show" id="panel-journal">
+  <div class="toolbar">
+    <input type="text" id="jSearch" placeholder="🔎 搜索，或输入 #标签" style="flex:1; min-width:140px; font-family:inherit; padding:8px 14px; border:1px solid var(--line); border-radius:20px; background:var(--card);" oninput="renderJournal(true)">
+    <select id="jCol" style="width:auto" onchange="renderJournal(true)"><option value="">全部栏目</option></select>
+    <input type="date" id="jJump" style="width:auto" onchange="jumpJournal(this.value)" title="补记某一天">
+    <button class="btn small ghost" onclick="backToToday()">今天</button>
+    <button class="btn small ghost" onclick="exportJournal('week')">导出本周</button>
+    <button class="btn small ghost" onclick="exportJournal('month')">导出本月</button>
+    <button class="btn small ghost" onclick="toggleJSettings()">栏目</button>
+  </div>
+  <div id="jMaxim"></div>
+  <div id="jOnThis"></div>
+  <div id="jChart"></div>
+  <div id="jBody"></div>
+  <div id="jSettings"></div>
+</section>
+
 <!-- ============ 决策记录 ============ -->
-<section class="panel show" id="panel-decision">
+<section class="panel" id="panel-decision">
   <div class="card">
     <h2 id="dTitle">新的投资决策</h2>
     <p class="hint">⚠️ 在操作<b>之前</b>填完，尤其是「退出纪律」。决定<b>持有不动</b>也值得记一笔——这同样是决策。</p>
@@ -332,7 +417,7 @@
       <span style="font-size:13px;color:var(--muted)">直接跳到某天：</span>
       <input type="date" id="calJump" style="width:auto">
       <button class="btn small ghost" onclick="calToday()">回到今天</button>
-      <span style="font-size:12px;color:var(--muted);margin-left:auto"><span class="dot d" style="display:inline-block"></span> 决策 ｜ <span class="dot n" style="display:inline-block"></span> 笔记</span>
+      <span style="font-size:12px;color:var(--muted);margin-left:auto"><span class="dot d" style="display:inline-block"></span> 决策 ｜ <span class="dot n" style="display:inline-block"></span> 笔记 ｜ <span class="dot j" style="display:inline-block"></span> 日记</span>
     </div>
     <div class="calgrid" id="calGrid"></div>
   </div>
@@ -390,10 +475,21 @@
 </section>
 
 </main>
+<button id="jFab" type="button" onclick="openQuick()" title="快速记录（N）">＋</button>
+<div id="jQuick" onclick="if(event.target.id==='jQuick')closeQuick()">
+  <div class="sheet">
+    <div class="jquick-h"><b>记到今天</b><button type="button" class="iconbtn" onclick="closeQuick()">✕</button></div>
+    <div id="jQuickCols" class="jchips" style="margin-top:10px"></div>
+    <input id="jQuickIn" type="text" placeholder="写一句，回车就进今天的日记" autocomplete="off"
+      onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();quickAdd();}">
+    <p class="hint" style="margin:8px 0 0">先点栏目，再写。电脑上按 N 打开这个框。</p>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
 const K_D='tj_decisions', K_N='tj_notes', K_DEL='tj_deleted', K_CFG='tj_synccfg', K_DASH='tj_dashboard';
+const K_J='tj_journal', K_TODO='tj_todos', K_MAX='tj_maxims', K_COLS='tj_jcols', K_RATES='tj_rates';
 const load=k=>JSON.parse(localStorage.getItem(k)||'[]');
 const loadObj=k=>JSON.parse(localStorage.getItem(k)||'{}');
 const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
@@ -407,6 +503,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('show'));
   b.classList.add('active');
   document.getElementById('panel-'+b.dataset.tab).classList.add('show');
+  if(b.dataset.tab==='journal')renderJournal(true);
   if(b.dataset.tab==='history')renderHistory();
   if(b.dataset.tab==='review')renderReview();
   if(b.dataset.tab==='calendar')renderCal();
@@ -443,7 +540,7 @@ document.getElementById('dForm').onsubmit=e=>{
   document.getElementById('dDate').value=today();
   document.getElementById('dCancel').style.display='none';
   document.getElementById('dTitle').textContent='新的投资决策';
-  toast('✅ 决策已保存'); scheduleSync();
+  toast('✅ 决策已保存'); scheduleSync(); renderJournal(false);
 };
 document.getElementById('dCancel').onclick=()=>{document.getElementById('dForm').reset();document.getElementById('dId').value='';document.getElementById('dDate').value=today();document.getElementById('dCancel').style.display='none';document.getElementById('dTitle').textContent='新的投资决策';};
 
@@ -462,7 +559,7 @@ document.getElementById('nForm').onsubmit=e=>{
   document.getElementById('nDate').value=today();
   document.getElementById('nCancel').style.display='none';
   document.getElementById('nTitle').textContent='新的研究笔记';
-  toast('✅ 笔记已保存'); scheduleSync();
+  toast('✅ 笔记已保存'); scheduleSync(); renderJournal(false);
 };
 document.getElementById('nCancel').onclick=()=>{document.getElementById('nForm').reset();document.getElementById('nId').value='';document.getElementById('nDate').value=today();document.getElementById('nCancel').style.display='none';document.getElementById('nTitle').textContent='新的研究笔记';};
 
@@ -529,8 +626,10 @@ document.getElementById('calJump').onchange=function(){
 };
 function recordsByDate(){
   const map={};
-  load(K_D).forEach(r=>{(map[r.date]=map[r.date]||{d:[],n:[]}).d.push(r);});
-  load(K_N).forEach(r=>{(map[r.date]=map[r.date]||{d:[],n:[]}).n.push(r);});
+  const slot=ds=>map[ds]=map[ds]||{d:[],n:[],j:false};
+  load(K_D).forEach(r=>{if(r.date)slot(r.date).d.push(r);});
+  load(K_N).forEach(r=>{if(r.date)slot(r.date).n.push(r);});
+  load(K_J).forEach(r=>{if(r.date&&journalHasContent(r))slot(r.date).j=true;});
   return map;
 }
 function renderCal(){
@@ -543,11 +642,11 @@ function renderCal(){
   for(let i=0;i<first;i++)html+='<div class="day blank"></div>';
   for(let d=1;d<=days;d++){
     const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const rec=map[ds]; const total=rec?rec.d.length+rec.n.length:0;
-    const cls=['day',rec?'has':'',ds===today()?'today':'',ds===calSel?'sel':''].filter(Boolean).join(' ');
-    html+=`<div class="${cls}" ${rec?`onclick="selectDay('${ds}')"`:''}>${d}
+    const rec=map[ds]; const total=rec?rec.d.length+rec.n.length+(rec.j?1:0):0;
+    const cls=['day',total?'has':'',ds===today()?'today':'',ds===calSel?'sel':''].filter(Boolean).join(' ');
+    html+=`<div class="${cls}" onclick="selectDay('${ds}')">${d}
       ${total?`<span class="cnt">${total}</span>`:''}
-      ${rec?`<span class="dots">${rec.d.length?'<span class="dot d"></span>':''}${rec.n.length?'<span class="dot n"></span>':''}</span>`:''}
+      ${rec?`<span class="dots">${rec.d.length?'<span class="dot d"></span>':''}${rec.n.length?'<span class="dot n"></span>':''}${rec.j?'<span class="dot j"></span>':''}</span>`:''}
     </div>`;
   }
   document.getElementById('calGrid').innerHTML=html;
@@ -556,9 +655,14 @@ function renderCal(){
 function selectDay(ds){calSel=ds;renderCal();}
 function renderDayDetail(map){
   const el=document.getElementById('dayDetail');
-  if(!calSel||!map[calSel]){el.innerHTML=calSel?`<div class="empty">${calSel} 没有日志</div>`:'';return;}
-  const r=map[calSel];
-  el.innerHTML=`<div class="card"><h2>📖 ${calSel} 的日志</h2><p class="hint">${r.d.length} 条决策 · ${r.n.length} 条笔记</p>`+
+  if(!calSel){el.innerHTML='';return;}
+  const r=map[calSel]||{d:[],n:[],j:false};
+  const jbtn=`<div class="ops"><button class="btn small" onclick="openJournal('${calSel}')">📓 在日记里打开</button></div>`;
+  if(!r.d.length&&!r.n.length&&!r.j){
+    el.innerHTML=`<div class="card"><h2>📖 ${calSel}</h2><p class="hint">这一天还没有记录，可以去日记里补上。</p>${jbtn}</div>`;
+    return;
+  }
+  el.innerHTML=`<div class="card"><h2>📖 ${calSel} 的日志</h2><p class="hint">${r.d.length} 条决策 · ${r.n.length} 条笔记${r.j?' · 有日记':''}</p>${jbtn}`+
     r.d.map(decisionCard).join('')+r.n.map(noteCard).join('')+'</div>';
 }
 
@@ -589,7 +693,7 @@ function delRec(id,key){
   if(!confirm('确定删除这条记录？'))return;
   save(key,load(key).filter(x=>x.id!==id));
   const del=loadObj(K_DEL); del[id]=Date.now(); save(K_DEL,del);
-  renderHistory();renderReview();renderCal();toast('已删除');scheduleSync();
+  renderHistory();renderReview();renderCal();renderJournal(false);toast('已删除');scheduleSync();
 }
 
 function editDecision(id){
@@ -701,7 +805,7 @@ function exportMD(id,type){
 }
 function exportJSON(){
   download(`投资日记备份_${today()}.json`,
-    JSON.stringify({decisions:load(K_D),notes:load(K_N),dashboard:load(K_DASH),deleted:loadObj(K_DEL),exportedAt:new Date().toISOString()},null,2),
+    JSON.stringify(dataBundle(new Date().toISOString()),null,2),
     'application/json');
   toast('⬇️ 备份已下载，请妥善保存');
 }
@@ -710,9 +814,9 @@ function importJSON(input){
   const fr=new FileReader();
   fr.onload=()=>{try{
     const d=JSON.parse(fr.result);
-    if(!confirm(`将导入 ${ (d.decisions||[]).length } 条决策、${ (d.notes||[]).length } 条笔记，并与现有记录合并（同ID取较新）。继续？`))return;
+    if(!confirm(`将导入 ${ (d.decisions||[]).length } 条决策、${ (d.notes||[]).length } 条笔记、${ (d.journal||[]).length } 天日记，并与现有记录合并（同ID取较新）。继续？`))return;
     mergeIntoLocal(d);
-    renderHistory(); renderReview(); renderCal(); toast('✅ 导入完成'); scheduleSync();
+    renderHistory(); renderReview(); renderCal(); renderJournal(true); toast('✅ 导入完成'); scheduleSync();
   }catch(e){alert('文件格式不对：'+e.message);}};
   fr.readAsText(f); input.value='';
 }
@@ -720,7 +824,7 @@ function importJSON(input){
 /* ============================================================
    ☁️ GitHub 云同步
    数据文件 data.json 存于用户私有仓库，结构：
-   {decisions:[], notes:[], deleted:{id:ts}, savedAt}
+   {decisions:[], notes:[], dashboard:[], journal:[], todos:[], maxims:[], journalCols:{}, deleted:{id:ts}, savedAt}
 ============================================================ */
 const API='https://api.github.com';
 function cfg(){return JSON.parse(localStorage.getItem(K_CFG)||'null');}
@@ -788,6 +892,24 @@ async function pullRemote(){
   return {data:JSON.parse(b64d(r.json.content)),sha:r.json.sha};
 }
 function newer(a,b){return (a.up||+a.id||0)>=(b.up||+b.id||0)?a:b;}
+function dataBundle(savedAt){
+  return {
+    decisions:load(K_D), notes:load(K_N), dashboard:load(K_DASH),
+    journal:load(K_J), todos:load(K_TODO), maxims:load(K_MAX),
+    journalCols:loadObj(K_COLS),
+    deleted:loadObj(K_DEL),
+    savedAt:savedAt===undefined?new Date().toISOString():savedAt
+  };
+}
+function packData(o){
+  o=o||{};
+  return JSON.stringify({
+    decisions:o.decisions||[], notes:o.notes||[], dashboard:o.dashboard||[],
+    journal:o.journal||[], todos:o.todos||[], maxims:o.maxims||[],
+    journalCols:o.journalCols&&o.journalCols.cols?o.journalCols:{},
+    deleted:o.deleted||{}
+  });
+}
 function mergeIntoLocal(remote){
   if(!remote)return;
   const del={...loadObj(K_DEL)};
@@ -795,6 +917,7 @@ function mergeIntoLocal(remote){
   const mergeArr=(localArr,remoteArr)=>{
     const m=new Map();
     [...(remoteArr||[]),...localArr].forEach(r=>{
+      if(!r||r.id==null)return;
       const prev=m.get(r.id); m.set(r.id,prev?newer(r,prev):r);});
     for(const [id,ts] of Object.entries(del)){
       const r=m.get(id);
@@ -805,7 +928,11 @@ function mergeIntoLocal(remote){
   save(K_D,mergeArr(load(K_D),remote.decisions));
   save(K_N,mergeArr(load(K_N),remote.notes));
   save(K_DASH,mergeArr(load(K_DASH),remote.dashboard));
-  // 清理 90 天前的删除标记
+  save(K_J,mergeJournals(load(K_J),remote.journal,del));
+  save(K_TODO,mergeArr(load(K_TODO),remote.todos));
+  save(K_MAX,mergeArr(load(K_MAX),remote.maxims));
+  const lc=loadObj(K_COLS), rc=remote.journalCols;
+  if(rc&&rc.cols&&rc.cols.length&&(rc.up||0)>(lc.up||0))save(K_COLS,rc);
   const cut=Date.now()-90*864e5;
   Object.keys(del).forEach(id=>{if(del[id]<cut)delete del[id];});
   save(K_DEL,del);
@@ -824,10 +951,9 @@ async function syncNow(manual){
     await ensureRepo();
     let {data:remote,sha}=await pullRemote();
     mergeIntoLocal(remote);
-    const payload=JSON.stringify({decisions:load(K_D),notes:load(K_N),dashboard:load(K_DASH),deleted:loadObj(K_DEL),savedAt:new Date().toISOString()},null,1);
-    const remoteStr=remote?JSON.stringify({decisions:remote.decisions,notes:remote.notes,dashboard:remote.dashboard,deleted:remote.deleted,savedAt:remote.savedAt},null,1):null;
     const c=cfg();
-    if(payload!==remoteStr){
+    if(!remote||packData(dataBundle(''))!==packData(remote)){
+      const payload=JSON.stringify(dataBundle(),null,1);
       const body={message:'日记同步 '+new Date().toLocaleString('zh-CN'),content:b64e(payload)};
       if(sha)body.sha=sha;
       try{
@@ -835,7 +961,7 @@ async function syncNow(manual){
       }catch(e){
         if(/409|does not match/.test(e.message)){ // 并发冲突：重拉再推一次
           const again=await pullRemote(); mergeIntoLocal(again.data);
-          const p2=JSON.stringify({decisions:load(K_D),notes:load(K_N),dashboard:load(K_DASH),deleted:loadObj(K_DEL),savedAt:new Date().toISOString()},null,1);
+          const p2=JSON.stringify(dataBundle(),null,1);
           await gh(`/repos/${c.user}/${c.repo}/contents/data.json`,{method:'PUT',body:JSON.stringify({message:'日记同步(重试)',content:b64e(p2),sha:again.sha})});
         }else throw e;
       }
@@ -843,8 +969,8 @@ async function syncNow(manual){
     const t=new Date();
     setChip('ok',`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`);
     if(manual)setStatus('✅ 同步成功 '+t.toLocaleTimeString('zh-CN'),true);
-    // 刷新当前可见页面
     document.querySelectorAll('.panel.show').forEach(p=>{
+      if(p.id==='panel-journal'&&!journalTyping())renderJournal(true);
       if(p.id==='panel-history')renderHistory();
       if(p.id==='panel-review')renderReview();
       if(p.id==='panel-calendar')renderCal();
@@ -875,6 +1001,9 @@ async function loadMarket(force){
     data._fetchedAt=Date.now();
     localStorage.setItem(K_MKT,JSON.stringify(data));
     renderMarket(data); prefillSnapshot();
+    loadRateHist(force).then(()=>{
+      if(freezeSnaps()&&!journalTyping())renderJournal(true);
+    });
   }catch(e){document.getElementById('mktDate').textContent='加载失败：'+e.message;}
 }
 let mktFilter='',mktSearch='',mktSort='pct';
@@ -1191,7 +1320,905 @@ function prefillSnapshot(){
   }
 }
 
+/* ============================================================
+   📓 日记：每天一条，栏目全是选填。待办和原则库单独存放，随 data.json 同步。
+============================================================ */
+const COL_SEED=[
+  {id:'market', group:'市场', icon:'📈', name:'当日走势', kind:'market', tradeDayOnly:true, ph:''},
+  {id:'intraday', group:'市场', icon:'⏱', name:'日内变化', kind:'blocks', tradeDayOnly:true, ph:'例如：午后跳水、尾盘拉升'},
+  {id:'sentiment', group:'市场', icon:'🌡', name:'市场情绪', kind:'sentiment', tradeDayOnly:true, ph:'一句话形容今天的市场'},
+  {id:'events', group:'市场', icon:'📰', name:'重大事件 / 政策', kind:'blocks', tradeDayOnly:true, ph:'央行、监管、海外、数据发布'},
+  {id:'dept', group:'工作', icon:'🏢', name:'部门重大操作', kind:'blocks', tradeDayOnly:false, ph:'例如：组合降久期、转债减仓'},
+  {id:'company', group:'工作', icon:'🏛', name:'公司动态', kind:'blocks', tradeDayOnly:false, ph:'公司里发生的事'},
+  {id:'ops', group:'工作', icon:'🧾', name:'我的操作', kind:'ops', tradeDayOnly:false, ph:'今天实际做了什么'},
+  {id:'idea', group:'个人', icon:'💡', name:'灵感 / 想法', kind:'blocks', tradeDayOnly:false, ph:'一闪而过的想法'},
+  {id:'reflect', group:'个人', icon:'🌱', name:'感悟', kind:'blocks', tradeDayOnly:false, ph:'投资或生活都行'},
+  {id:'people', group:'个人', icon:'🤝', name:'为人处事', kind:'blocks', tradeDayOnly:false, ph:'今天学到的一点'},
+  {id:'todo', group:'个人', icon:'✅', name:'今日待办', kind:'todo', tradeDayOnly:false, ph:'写一条，回车。没做完会留到以后'},
+  {id:'cheer', group:'个人', icon:'💪', name:'给自己的话', kind:'blocks', tradeDayOnly:false, ph:'鼓励自己的一句'},
+  {id:'summary', group:'总结', icon:'📝', name:'今天一句话', kind:'summary', tradeDayOnly:false, ph:'用一句话留下今天'}
+];
+const SENTI_TAGS=['缩量','放量','普涨','分化','债市踩踏','赎回潮','急跌','反弹','震荡'];
+const EMO=['恐慌','偏空','中性','偏热','亢奋'];
+const MOODS=['很低落','有点沉','平常','还不错','很轻快'];
+const WD=['日','一','二','三','四','五','六'];
+let jFocus=null, jLimit=25, jMaximShift=0, jShowMaxims=false, jSettingsOpen=false, jQuickCol='idea', jMarketKick=false;
+const jOpen=new Set(), jClosed=new Set();
+
+function cols(){
+  const saved=loadObj(K_COLS);
+  if(!saved.cols||!saved.cols.length) return COL_SEED.map(c=>({...c}));
+  const known=new Map(saved.cols.map(c=>[c.id,c]));
+  const out=[];
+  saved.cols.forEach(c=>{
+    const seed=COL_SEED.find(s=>s.id===c.id);
+    if(seed) out.push({...seed, name:c.name||seed.name, icon:c.icon||seed.icon, group:c.group||seed.group,
+      hidden:!!c.hidden, tradeDayOnly:c.tradeDayOnly!=null?!!c.tradeDayOnly:seed.tradeDayOnly, ph:c.ph||seed.ph});
+    else out.push({id:c.id, group:c.group||'个人', icon:c.icon||'✏️', name:c.name||'未命名', kind:c.kind||'blocks',
+      tradeDayOnly:!!c.tradeDayOnly, ph:c.ph||'', hidden:!!c.hidden, custom:true});
+  });
+  COL_SEED.forEach(s=>{ if(!known.has(s.id)) out.push({...s}); });
+  return out;
+}
+function saveCols(list){
+  save(K_COLS,{up:Date.now(), cols:list.map(c=>({
+    id:c.id, group:c.group, icon:c.icon, name:c.name, kind:c.kind,
+    tradeDayOnly:!!c.tradeDayOnly, ph:c.ph||'', hidden:!!c.hidden, custom:!!c.custom
+  }))});
+  const sel=document.getElementById('jCol'); if(sel) delete sel.dataset.sig;
+  scheduleSync();
+}
+function fmtDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function shiftDate(ds,n){const d=new Date(ds+'T12:00:00'); d.setDate(d.getDate()+n); return fmtDate(d);}
+function shiftMonth(ds,n){
+  const d=new Date(ds+'T12:00:00'); const day=d.getDate();
+  d.setMonth(d.getMonth()+n);
+  return d.getDate()===day?fmtDate(d):null;
+}
+function isWeekend(ds){const w=new Date(ds+'T12:00:00').getDay(); return w===0||w===6;}
+function focusDate(){return jFocus||today();}
+function isEdit(date){return date===focusDate();}
+function dateLabel(ds){
+  const d=new Date(ds+'T12:00:00');
+  const rel=ds===today()?'今天':ds===shiftDate(today(),-1)?'昨天':'';
+  return `${d.getMonth()+1}月${d.getDate()}日<small>周${WD[d.getDay()]}${rel?' · '+rel:''}</small>`;
+}
+function blankJournal(date){
+  return {id:date, type:'journal', up:0, date, mood:null, summary:'', emotion:null, emotionNote:'', emotionTags:[], marketSnap:null, blocks:{}};
+}
+function journalOf(date){return load(K_J).find(x=>x.id===date)||blankJournal(date);}
+function journalHasContent(r){
+  if(!r) return false;
+  if((r.summary||'').trim()||r.mood||r.emotion||(r.emotionNote||'').trim()) return true;
+  if(r.emotionTags&&r.emotionTags.length) return true;
+  if(r.marketSnap) return true;
+  return Object.values(r.blocks||{}).some(arr=>(arr||[]).some(b=>(b.text||'').trim()));
+}
+function handWrote(r){
+  if(!r) return false;
+  if((r.summary||'').trim()||r.mood||r.emotion||(r.emotionNote||'').trim()) return true;
+  if(r.emotionTags&&r.emotionTags.length) return true;
+  return Object.values(r.blocks||{}).some(arr=>(arr||[]).some(b=>(b.text||'').trim()));
+}
+function putJournal(rec, opt){
+  opt=opt||{};
+  rec.up=Date.now();
+  rec.blocks=rec.blocks||{};
+  Object.keys(rec.blocks).forEach(k=>{
+    rec.blocks[k]=(rec.blocks[k]||[]).filter(b=>b&&((b.text||'').trim()||b.id===opt.keep));
+    if(!rec.blocks[k].length) delete rec.blocks[k];
+  });
+  let arr=load(K_J).filter(x=>x.id!==rec.id);
+  if(journalHasContent(rec)||opt.keep) arr.push(rec);
+  arr.sort((a,b)=>b.date.localeCompare(a.date));
+  save(K_J, arr);
+  scheduleSync();
+}
+function colHasContent(rec, col, date){
+  if(col.kind==='market') return !!(rec&&rec.marketSnap);
+  if(col.kind==='sentiment') return !!(rec&&(rec.emotion||(rec.emotionNote||'').trim()||(rec.emotionTags||[]).length));
+  if(col.kind==='summary') return !!(rec&&((rec.summary||'').trim()||rec.mood));
+  if(col.kind==='todo') return todoItems(date, isEdit(date)).length>0;
+  return !!(((rec||{}).blocks||{})[col.id]||[]).some(b=>(b.text||'').trim());
+}
+function colVisible(col, date, rec){
+  if(col.hidden&&!colHasContent(rec, col, date)) return false;
+  if(col.tradeDayOnly&&isWeekend(date)&&!colHasContent(rec, col, date)) return false;
+  return true;
+}
+function sectionOpen(date, col, rec){
+  if(!isEdit(date)) return colHasContent(rec, col, date);
+  const k=date+'|'+col.id;
+  if(jClosed.has(k)) return false;
+  if(jOpen.has(k)) return true;
+  if(colHasContent(rec, col, date)) return true;
+  if(col.kind==='market'&&!isWeekend(date)) return true;
+  if(col.kind==='todo'&&date===today()&&load(K_TODO).some(t=>!t.done)) return true;
+  return false;
+}
+function tagHTML(text){
+  return ((text||'').match(/#([^\s#]+)/g)||[]).map(t=>`<button type="button" class="tagmini" data-act="tag" data-tag="${esc(t.slice(1))}">${esc(t)}</button>`).join('');
+}
+function blockTags(text){return ((text||'').match(/#([^\s#]+)/g)||[]).map(t=>t.slice(1).toLowerCase());}
+
+function todoItems(date, edit){
+  const all=load(K_TODO);
+  if(edit){
+    const open=all.filter(t=>!t.done).sort((a,b)=>(a.created||'').localeCompare(b.created||'')||((a.id>b.id)?1:-1));
+    const done=all.filter(t=>t.done&&t.doneAt===date);
+    return open.concat(done);
+  }
+  return all.filter(t=>t.created===date||t.doneAt===date);
+}
+function addTodo(date, text){
+  const item={id:'t'+Date.now(), type:'todo', text, done:false, created:date, doneAt:'', date, up:Date.now()};
+  const arr=load(K_TODO); arr.unshift(item); save(K_TODO, arr); scheduleSync(); renderJournal(true);
+  const inp=document.querySelector('#jday-'+date+' input[data-act="newtodo"]');
+  if(inp) inp.focus();
+}
+function toggleTodo(id){
+  const arr=load(K_TODO); const t=arr.find(x=>x.id===id); if(!t)return;
+  t.done=!t.done; t.doneAt=t.done?today():''; t.up=Date.now();
+  save(K_TODO, arr); scheduleSync(); renderJournal(true);
+}
+function deleteTodo(id){
+  save(K_TODO, load(K_TODO).filter(x=>x.id!==id));
+  const del=loadObj(K_DEL); del[id]=Date.now(); save(K_DEL, del);
+  scheduleSync(); renderJournal(true);
+}
+function syncMaxim(block, date, starred){
+  let arr=load(K_MAX);
+  const i=arr.findIndex(x=>x.id===block.id);
+  const text=(block.text||'').trim();
+  if(starred&&text){
+    const m={id:block.id, type:'maxim', text, sourceDate:date, date, up:Date.now()};
+    if(i>-1) arr[i]=m; else arr.unshift(m);
+    save(K_MAX, arr);
+    const del=loadObj(K_DEL); if(del[block.id]){delete del[block.id]; save(K_DEL, del);}
+  }else if(!starred&&i>-1){
+    arr.splice(i,1); save(K_MAX, arr);
+    const del=loadObj(K_DEL); del[block.id]=Date.now(); save(K_DEL, del);
+  }
+}
+function deleteMaxim(id){
+  save(K_MAX, load(K_MAX).filter(x=>x.id!==id));
+  const del=loadObj(K_DEL); del[id]=Date.now(); save(K_DEL, del);
+  const arr=load(K_J); let changed=false;
+  arr.forEach(r=>Object.values(r.blocks||{}).forEach(list=>(list||[]).forEach(b=>{
+    if(b.id===id&&b.star){b.star=false; b.up=Date.now(); r.up=Date.now(); changed=true;}
+  })));
+  if(changed) save(K_J, arr);
+  scheduleSync(); renderJournal(true);
+}
+
+function addBlock(date, col, text, afterId){
+  const rec=journalOf(date);
+  rec.blocks=rec.blocks||{};
+  const list=rec.blocks[col]||(rec.blocks[col]=[]);
+  const b={id:'b'+Date.now(), text:text||'', done:false, star:false, up:Date.now()};
+  const i=afterId?list.findIndex(x=>x.id===afterId):-1;
+  list.splice(i<0?list.length:i+1, 0, b);
+  jClosed.delete(date+'|'+col); jOpen.add(date+'|'+col);
+  putJournal(rec, {keep:b.id});
+  renderDay(date);
+  const inp=document.getElementById('bi-'+b.id);
+  if(inp) inp.focus();
+}
+function patchBlock(date, col, id, fn){
+  const rec=journalOf(date);
+  const b=(((rec.blocks||{})[col])||[]).find(x=>x.id===id);
+  if(!b) return null;
+  fn(b); b.up=Date.now();
+  putJournal(rec, {keep:id});
+  return b;
+}
+function deleteBlock(date, col, id){
+  const rec=journalOf(date);
+  const b=(((rec.blocks||{})[col])||[]).find(x=>x.id===id);
+  if(b&&b.star) syncMaxim(b, date, false);
+  if(rec.blocks&&rec.blocks[col]) rec.blocks[col]=rec.blocks[col].filter(x=>x.id!==id);
+  const del=loadObj(K_DEL); del[id]=Date.now(); save(K_DEL, del);
+  putJournal(rec);
+  renderDay(date);
+}
+function upgradeToDecision(date, text){
+  document.getElementById('dForm').reset();
+  document.getElementById('dId').value='';
+  document.getElementById('dCancel').style.display='none';
+  document.getElementById('dTitle').textContent='新的投资决策';
+  document.getElementById('dDate').value=date||today();
+  document.getElementById('dTrigger').value=text||'';
+  document.querySelector('nav button[data-tab=decision]').click();
+  window.scrollTo(0,0);
+  toast('已带到决策表，补全后保存');
+}
+
+function rateDelta(tradeDate, rates){
+  const cached=JSON.parse(localStorage.getItem(K_RATES)||'null');
+  const rows=cached&&cached.rows||[];
+  const i=rows.findIndex(r=>r[0]===tradeDate);
+  if(i<=0||!rates) return {dy10:null, dy30:null};
+  const p=rows[i-1];
+  const round1=v=>Math.round(v*10)/10;
+  return {
+    dy10:rates.y10==null?null:round1((rates.y10-p[3])*100),
+    dy30:rates.y30==null?null:round1((rates.y30-p[4])*100)
+  };
+}
+function buildSnap(m){
+  const want=['沪深300','中证500','中证红利','中证转债'];
+  const indices=want.map(n=>(m.indices||[]).find(i=>i.name===n)).filter(Boolean)
+    .map(i=>({name:i.name, close:i.close, pct:i.pct}));
+  const rates=m.rates||{};
+  const dlt=rateDelta(m.tradeDate, rates);
+  const ind=[...(m.industries||[])].sort((a,b)=>b[1]-a[1]);
+  const cp=m.compass;
+  return {
+    tradeDate:m.tradeDate, filledAt:Date.now(), indices,
+    y10:rates.y10??null, y30:rates.y30??null, dy10:dlt.dy10, dy30:dlt.dy30,
+    up:ind.slice(0,3).map(([n,p])=>({n, p})),
+    down:ind.slice(-3).reverse().map(([n,p])=>({n, p})),
+    compass:cp?`${cp.state}，第${cp.streak}天`:'',
+    compassLean:cp?cp.lean:''
+  };
+}
+function freezeSnaps(){
+  const m=JSON.parse(localStorage.getItem(K_MKT)||'null');
+  if(!m||!m.tradeDate) return false;
+  const date=m.tradeDate;
+  const cur=journalOf(date);
+  if(cur.marketSnap){
+    const dlt=rateDelta(date, {y10:cur.marketSnap.y10, y30:cur.marketSnap.y30});
+    let changed=false;
+    if(cur.marketSnap.dy10==null&&dlt.dy10!=null){cur.marketSnap.dy10=dlt.dy10; changed=true;}
+    if(cur.marketSnap.dy30==null&&dlt.dy30!=null){cur.marketSnap.dy30=dlt.dy30; changed=true;}
+    if(changed){putJournal(cur); return true;}
+    return false;
+  }
+  cur.marketSnap=buildSnap(m);
+  putJournal(cur);
+  return true;
+}
+async function loadRateHist(force){
+  const cached=JSON.parse(localStorage.getItem(K_RATES)||'null');
+  if(cached&&!force&&cached._fetchedAt&&Date.now()-cached._fetchedAt<6*3600*1000) return cached.rows||[];
+  if(!cfg()) return cached?(cached.rows||[]):[];
+  try{
+    const c=cfg();
+    const r=await gh(`/repos/${c.user}/${c.repo}/contents/market/history/rates.json`);
+    if(r.status===404) return [];
+    const rows=JSON.parse(b64d(r.json.content));
+    localStorage.setItem(K_RATES, JSON.stringify({_fetchedAt:Date.now(), rows}));
+    return rows;
+  }catch(e){return cached?(cached.rows||[]):[];}
+}
+function kickMarket(){
+  if(jMarketKick) return;
+  jMarketKick=true;
+  const cached=JSON.parse(localStorage.getItem(K_MKT)||'null');
+  if(cached) freezeSnaps();
+  if(!cfg()) return;
+  const stale=!cached||!cached._fetchedAt||Date.now()-cached._fetchedAt>30*60*1000;
+  if(stale) loadMarket(false);
+  else loadRateHist(false).then(()=>{ if(freezeSnaps()&&!journalTyping()) renderJournal(true); });
+}
+
+function snapHTML(s){
+  if(!s) return '<p class="hint" style="margin:6px 0 0">待更新 · 当晚约 21:40 自动填入，只记这一次</p>';
+  const idxs=(s.indices||[]).map(i=>`${esc(i.name)} ${pc(i.pct)}`).join(' · ');
+  const bp=v=>v==null?'':` <small style="color:var(--muted)">(${v>0?'+':''}${v}bp)</small>`;
+  const up=(s.up||[]).map(x=>`${esc(x.n)} ${pc(x.p)}`).join('、');
+  const down=(s.down||[]).map(x=>`${esc(x.n)} ${pc(x.p)}`).join('、');
+  const lean=s.compassLean==='growth'?'var(--accent)':s.compassLean==='value'?'var(--green)':'var(--gold)';
+  return `<div class="jsnap"><div>${idxs||'—'}</div>
+    <div>10Y ${s.y10??'—'}${bp(s.dy10)} · 30Y ${s.y30??'—'}${bp(s.dy30)}</div>
+    <div>领涨 ${up||'—'} ｜ 领跌 ${down||'—'}</div>
+    ${s.compass?`<div>罗盘 <b style="color:${lean}">${esc(s.compass)}</b></div>`:''}</div>`;
+}
+function blocksEditor(date, col, list){
+  const rows=(list||[]).map(b=>`<div class="blk ${b.done?'done':''}">
+      <button type="button" class="iconbtn" data-act="check" data-date="${date}" data-col="${col.id}" data-id="${b.id}">${b.done?'☑':'☐'}</button>
+      <button type="button" class="iconbtn ${b.star?'on':''}" data-act="star" data-date="${date}" data-col="${col.id}" data-id="${b.id}" title="标星后收进原则库">${b.star?'★':'☆'}</button>
+      <div class="blk-main">
+        <input type="text" class="blk-in" id="bi-${b.id}" data-date="${date}" data-col="${col.id}" data-id="${b.id}" value="${esc(b.text)}" placeholder="${esc(col.ph||'写一条，回车再写下一条')}" autocomplete="off">
+        <div class="btags">${tagHTML(b.text)}</div>
+      </div>
+      ${col.kind==='ops'?`<button type="button" class="btn small ghost" data-act="upgrade" data-date="${date}" data-col="${col.id}" data-id="${b.id}">升级为决策</button>`:''}
+      <button type="button" class="iconbtn" data-act="delblock" data-date="${date}" data-col="${col.id}" data-id="${b.id}">✕</button>
+    </div>`).join('');
+  const extra=col.kind==='ops'?'<p class="hint" style="margin:4px 0 0">写在这里是随手记。要事后检验的，点「升级为决策」。</p>':'';
+  return rows+`<input type="text" class="blk-in" data-date="${date}" data-col="${col.id}" placeholder="${esc(col.ph||'写一条，回车新增')}" autocomplete="off">`+extra;
+}
+function blocksRead(date, col, list){
+  return (list||[]).filter(b=>(b.text||'').trim()).map(b=>`<div class="jline ${b.done?'done':''}">${b.star?'★ ':''}${esc(b.text)} ${tagHTML(b.text)}
+      ${col.kind==='ops'?`<button type="button" class="btn small ghost" data-act="upgrade" data-date="${date}" data-col="${col.id}" data-id="${b.id}">升级为决策</button>`:''}</div>`).join('');
+}
+function sentimentHTML(date, rec, edit){
+  if(!edit){
+    const tags=(rec.emotionTags||[]).map(t=>`<span class="tagmini">#${esc(t)}</span>`).join(' ');
+    return `<div class="jline">${rec.emotion?EMO[rec.emotion-1]+' '+rec.emotion+'/5':'未打分'} ${esc(rec.emotionNote||'')} ${tags}</div>`;
+  }
+  const btns=EMO.map((name,i)=>`<button type="button" data-act="emotion" data-date="${date}" data-n="${i+1}" class="${rec.emotion===i+1?'on':''}">${i+1} ${name}</button>`).join('');
+  const tags=SENTI_TAGS.map(t=>`<button type="button" data-act="stag" data-date="${date}" data-tag="${t}" class="${(rec.emotionTags||[]).includes(t)?'on':''}">${esc(t)}</button>`).join('');
+  return `<div class="senti">${btns}</div><div class="senti">${tags}</div>
+    <input type="text" class="blk-in" data-act="emonote" data-date="${date}" data-col="sentiment" value="${esc(rec.emotionNote||'')}" placeholder="一句话形容今天的市场" autocomplete="off">`;
+}
+function summaryHTML(date, rec, edit){
+  if(!edit) return `<div class="jline">${rec.mood?MOODS[rec.mood-1]+' · ':''}${esc(rec.summary||'')}</div>`;
+  const btns=MOODS.map((name,i)=>`<button type="button" data-act="mood" data-date="${date}" data-n="${i+1}" class="${rec.mood===i+1?'on':''}">${name}</button>`).join('');
+  return `<div class="senti">${btns}</div>
+    <input type="text" class="blk-in" data-act="summary" data-date="${date}" data-col="summary" value="${esc(rec.summary||'')}" placeholder="用一句话留下今天" autocomplete="off">`;
+}
+function todoHTML(date, edit){
+  const rows=todoItems(date, edit).map(t=>{
+    const from=!t.done&&t.created&&t.created!==date?`<small style="color:var(--muted)"> · ${t.created.slice(5)} 带来</small>`:'';
+    if(!edit) return `<div class="jline ${t.done?'done':''}">${t.done?'☑':'☐'} ${esc(t.text)}</div>`;
+    return `<div class="blk"><button type="button" class="iconbtn" data-act="todo" data-id="${t.id}">${t.done?'☑':'☐'}</button>
+      <div class="blk-main"><div class="jline ${t.done?'done':''}">${esc(t.text)}${from}</div></div>
+      <button type="button" class="iconbtn" data-act="deltodo" data-id="${t.id}">✕</button></div>`;
+  }).join('');
+  const add=edit?`<input type="text" class="blk-in" data-act="newtodo" data-date="${date}" data-col="todo" placeholder="写一条待办，回车。没做完的会一直出现在今天" autocomplete="off">`:'';
+  return rows+add;
+}
+function secHTML(date, col, rec, edit){
+  let body='';
+  if(col.kind==='market') body=snapHTML(rec.marketSnap);
+  else if(col.kind==='sentiment') body=sentimentHTML(date, rec, edit);
+  else if(col.kind==='summary') body=summaryHTML(date, rec, edit);
+  else if(col.kind==='todo') body=todoHTML(date, edit);
+  else body=edit?blocksEditor(date, col, (rec.blocks||{})[col.id]):blocksRead(date, col, (rec.blocks||{})[col.id]);
+  const close=edit?`<button type="button" class="iconbtn" data-act="close" data-date="${date}" data-col="${col.id}">收起</button>`:'';
+  const starHint=edit&&(col.id==='people'||col.id==='cheer'||col.id==='reflect')?'<p class="hint" style="margin:2px 0 0">标星的句子会进原则库，以后每天打开随机出现一条。</p>':'';
+  return `<div class="jsec"><div class="jsec-h">${esc(col.icon)} ${esc(col.name)}<span class="spacer"></span>${close}</div>${body}${starHint}</div>`;
+}
+function chipsHTML(date, rec){
+  if(!isEdit(date)) return '';
+  const list=cols().filter(c=>colVisible(c, date, rec)&&!sectionOpen(date, c, rec));
+  let html='', g='';
+  list.forEach(c=>{
+    if(c.group!==g){g=c.group; html+=`<div class="jgroup">${esc(g)}</div>`;}
+    html+=`<button type="button" class="jchip" data-act="chip" data-date="${date}" data-col="${c.id}">${c.icon} ${esc(c.name)}</button>`;
+  });
+  const hint=!handWrote(rec)?'<p class="hint" style="margin:2px 0 6px">点一个栏目就写。没写的回看时不显示，停手大约两秒后自动同步。</p>':'';
+  const wknd=isWeekend(date)?'<p class="hint" style="margin:0 0 4px">周末，市场栏目先收着。</p>':'';
+  if(!html) return hint;
+  return hint+wknd+`<div class="jchips" style="margin-bottom:4px">${html}</div>`;
+}
+function decisionLinks(date){
+  const ds=load(K_D).filter(d=>d.date===date);
+  const ns=load(K_N).filter(n=>n.date===date);
+  if(!ds.length&&!ns.length) return '';
+  return `<div class="jlinks">`+
+    ds.map(d=>`<button type="button" class="jlink" data-act="open-dec" data-id="${d.id}">✍️ ${esc(d.action)} · ${esc(d.stock)}</button>`).join('')+
+    ns.map(n=>`<button type="button" class="jlink" data-act="open-note" data-id="${n.id}">🔍 ${esc(n.stock)}</button>`).join('')+
+    `</div>`;
+}
+function dayHTML(date){
+  const rec=journalOf(date);
+  const edit=isEdit(date);
+  const parts=cols().filter(c=>colVisible(c, date, rec)&&sectionOpen(date, c, rec)).map(c=>secHTML(date, c, rec, edit)).join('');
+  const btn=edit?'':`<button type="button" class="btn small ghost" data-act="focus" data-date="${date}">补记</button>`;
+  return `<article class="jday ${edit?'edit':''}" id="jday-${date}"><div class="jhead"><div class="jdate">${dateLabel(date)}</div>${btn}</div>`+
+    chipsHTML(date, rec)+parts+decisionLinks(date)+`</article>`;
+}
+function streamDates(){
+  const set=new Set();
+  load(K_J).forEach(r=>{ if(journalHasContent(r)) set.add(r.date); });
+  load(K_D).forEach(r=>{ if(r.date) set.add(r.date); });
+  load(K_N).forEach(r=>{ if(r.date) set.add(r.date); });
+  load(K_TODO).forEach(t=>{ if(t.created) set.add(t.created); if(t.doneAt) set.add(t.doneAt); });
+  set.add(focusDate());
+  return [...set].filter(Boolean).sort((a,b)=>b.localeCompare(a));
+}
+function visibleDates(){
+  const all=streamDates();
+  let n=jLimit;
+  const i=all.indexOf(focusDate());
+  if(i>=n) n=i+1;
+  return {all, shown:all.slice(0, n)};
+}
+function queryParts(){
+  const raw=(document.getElementById('jSearch').value||'').trim();
+  const tags=[];
+  const rest=raw.replace(/#([^\s#]+)/g,(_,t)=>{tags.push(t.toLowerCase()); return ' ';}).trim().toLowerCase();
+  return {raw, tags, rest, col:document.getElementById('jCol').value};
+}
+function filtering(){const q=queryParts(); return !!(q.raw||q.col);}
+function textHit(text, q){
+  const t=(text||'').toLowerCase();
+  if(q.rest&&!t.includes(q.rest)) return false;
+  if(q.tags.length){
+    const tags=blockTags(text);
+    if(!q.tags.every(tag=>tags.some(x=>x===tag||x.includes(tag)))) return false;
+  }
+  return true;
+}
+function snapPlain(s){
+  if(!s) return '';
+  return [] .concat((s.indices||[]).map(i=>i.name), s.compass||'', (s.up||[]).map(x=>x.n), (s.down||[]).map(x=>x.n)).join(' ');
+}
+function resultsHTML(){
+  const q=queryParts();
+  const rows=[];
+  const onlyCol=q.col&&!q.rest&&!q.tags.length;
+  streamDates().forEach(date=>{
+    const rec=journalOf(date);
+    cols().forEach(col=>{
+      if(q.col&&col.id!==q.col) return;
+      if(col.kind==='market'&&rec.marketSnap&&(onlyCol||textHit(snapPlain(rec.marketSnap), q)))
+        rows.push({date, col, html:snapHTML(rec.marketSnap)});
+      else if(col.kind==='sentiment'&&colHasContent(rec, col, date)){
+        const plain=`${rec.emotionNote||''} ${(rec.emotionTags||[]).map(t=>'#'+t).join(' ')}`;
+        if(onlyCol||textHit(plain, q)) rows.push({date, col, html:sentimentHTML(date, rec, false)});
+      }else if(col.kind==='summary'&&colHasContent(rec, col, date)&&(onlyCol||textHit(rec.summary||'', q)))
+        rows.push({date, col, html:esc(rec.summary||'')});
+      else if(col.kind==='todo'){
+        todoItems(date, false).forEach(t=>{
+          if(onlyCol||textHit(t.text, q)) rows.push({date, col, html:`<span class="${t.done?'todo-done':''}">${esc(t.text)}</span>`});
+        });
+      }else if(col.kind==='blocks'||col.kind==='ops'){
+        ((rec.blocks||{})[col.id]||[]).forEach(b=>{
+          if(!(b.text||'').trim()) return;
+          if(!onlyCol&&!textHit(b.text, q)) return;
+          rows.push({date, col, html:`${b.star?'★ ':''}${esc(b.text)}`});
+        });
+      }
+    });
+    if(!q.col&&(q.rest||q.tags.length)){
+      load(K_D).filter(d=>d.date===date).forEach(d=>{
+        if(q.tags.length) return;
+        if(!JSON.stringify(d).toLowerCase().includes(q.rest)) return;
+        rows.push({date, col:{icon:'✍️', name:'决策', id:'decision'}, html:`<button type="button" class="jlink" data-act="open-dec" data-id="${d.id}">${esc(d.action)} ${esc(d.stock)}</button>`});
+      });
+    }
+  });
+  if(!rows.length) return '<div class="empty">没有匹配的记录</div>';
+  let html='', cur='';
+  rows.forEach(r=>{
+    if(r.date!==cur){
+      cur=r.date;
+      html+=`<h3 style="margin-top:16px"><button type="button" data-act="focus" data-date="${r.date}" style="font-family:inherit;font-size:16px;border:none;background:none;cursor:pointer;color:inherit">${r.date}</button></h3>`;
+    }
+    html+=`<div class="jline"><b style="color:var(--accent);font-weight:normal">${r.col.icon} ${esc(r.col.name)}</b><div>${r.html}</div></div>`;
+  });
+  return html;
+}
+function maximHTML(){
+  const arr=load(K_MAX).filter(m=>(m.text||'').trim());
+  if(!arr.length) return '';
+  let h=0; const s=today();
+  for(let i=0;i<s.length;i++) h=(h*33+s.charCodeAt(i))>>>0;
+  const m=arr[(h+jMaximShift)%arr.length];
+  const all=jShowMaxims?`<div style="margin-top:8px">`+arr.map(x=>`<div class="jline">★ ${esc(x.text)} <small style="color:var(--muted)">${esc(x.sourceDate||'')}</small>
+      <button type="button" class="iconbtn" data-act="delmaxim" data-id="${x.id}">✕</button></div>`).join('')+`</div>`:'';
+  return `<div class="jmaxim"><div class="lab">今天记着</div><div class="txt">${esc(m.text)}</div>
+    <div class="ops"><button type="button" class="btn small ghost" data-act="maxim-next">换一条</button>
+    <button type="button" class="btn small ghost" data-act="maxim-all">${jShowMaxims?'收起':'全部 '+arr.length}</button></div>${all}</div>`;
+}
+function onThisHTML(){
+  const t=today();
+  const pairs=[[(+t.slice(0,4)-1)+t.slice(4), '一年前的今天'], [shiftMonth(t,-1), '一个月前的今天']];
+  const bits=[];
+  pairs.forEach(([ds, lab])=>{
+    if(!ds) return;
+    const rec=journalOf(ds);
+    const lines=[];
+    if((rec.summary||'').trim()) lines.push(rec.summary.trim());
+    Object.values(rec.blocks||{}).forEach(arr=>(arr||[]).forEach(b=>{ if((b.text||'').trim()) lines.push(b.text.trim()); }));
+    load(K_D).filter(d=>d.date===ds).forEach(d=>lines.push((d.action||'')+' '+(d.stock||'')));
+    if(!lines.length) return;
+    bits.push(`<div><b>${lab}</b><button type="button" data-act="focus" data-date="${ds}">${ds.slice(5)}</button>${esc(lines.slice(0,2).join(' ｜ '))}</div>`);
+  });
+  return bits.length?`<div class="joth">${bits.join('')}</div>`:'';
+}
+function polyPts(vals, w, h, pad){
+  const nums=vals.filter(v=>v!=null&&!isNaN(v));
+  if(nums.length<2) return '';
+  const lo=Math.min(...nums), hi=Math.max(...nums), n=vals.length, out=[];
+  vals.forEach((v,i)=>{
+    if(v==null||isNaN(v)) return;
+    const x=pad+(n===1?0:i/(n-1)*(w-pad*2));
+    const y=h-pad-(hi===lo?(h-pad*2)/2:(v-lo)/(hi-lo)*(h-pad*2));
+    out.push(x.toFixed(1)+','+y.toFixed(1));
+  });
+  return out.join(' ');
+}
+function chartHTML(){
+  const rows=load(K_J).filter(r=>r.emotion).sort((a,b)=>a.date.localeCompare(b.date)).slice(-80);
+  if(rows.length<2) return `<details class="jmore"><summary>情绪对照</summary><p class="hint">市场情绪打过分的日子够两天之后，会和当天记下的沪深300、10Y 叠在一起。</p></details>`;
+  const w=640, h=140, pad=16;
+  const emo=rows.map(r=>+r.emotion);
+  const hs=rows.map(r=>{const i=((r.marketSnap||{}).indices||[]).find(x=>x.name==='沪深300'); return i?+i.close:null;});
+  const y10=rows.map(r=>r.marketSnap&&r.marketSnap.y10!=null?+r.marketSnap.y10:null);
+  const line=(vals,color)=>{const p=polyPts(vals,w,h,pad); return p?`<polyline points="${p}" fill="none" stroke="${color}" stroke-width="2"/>`:'';};
+  return `<details class="jmore"><summary>情绪对照（${rows.length} 天）</summary>
+    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:140px;margin-top:8px">${line(emo,'#b5443c')}${line(hs,'#3a5f8a')}${line(y10,'#3a7d44')}</svg>
+    <p class="hint"><span style="color:#b5443c">— 情绪</span> · <span style="color:#3a5f8a">— 沪深300</span> · <span style="color:#3a7d44">— 10Y</span>。各自按区间拉伸，看方向，不看刻度。</p></details>`;
+}
+function ensureColSelect(){
+  const sel=document.getElementById('jCol'); if(!sel) return;
+  const sig=cols().map(c=>c.id+c.name+(c.hidden?1:0)).join('|');
+  if(sel.dataset.sig===sig) return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">全部栏目</option>'+cols().filter(c=>!c.hidden).map(c=>`<option value="${c.id}">${esc(c.icon+' '+c.name)}</option>`).join('');
+  if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
+  sel.dataset.sig=sig;
+}
+function journalTyping(){
+  const a=document.activeElement;
+  if(!a||!/INPUT|TEXTAREA/.test(a.tagName||'')) return false;
+  if(a.id==='jSearch'||a.id==='jJump') return false;
+  const quick=document.getElementById('jQuick');
+  if(quick&&quick.contains(a)) return false;
+  const body=document.getElementById('jBody'), set=document.getElementById('jSettings');
+  return !!((body&&body.contains(a))||(set&&set.contains(a)));
+}
+function renderChrome(){
+  const f=filtering();
+  document.getElementById('jMaxim').innerHTML=maximHTML();
+  document.getElementById('jOnThis').innerHTML=f?'':onThisHTML();
+  document.getElementById('jChart').innerHTML=f?'':chartHTML();
+}
+function renderDay(date){
+  if(filtering()){renderJournal(true); return;}
+  const el=document.getElementById('jday-'+date);
+  if(!el){renderJournal(true); return;}
+  el.outerHTML=dayHTML(date);
+}
+function renderJournal(force){
+  if(!force && journalTyping()) return;
+  kickMarket();
+  ensureColSelect();
+  const jp=document.getElementById('jJump');
+  if(jp&&document.activeElement!==jp) jp.value=focusDate();
+  renderChrome();
+  const body=document.getElementById('jBody');
+  if(filtering()) body.innerHTML=resultsHTML();
+  else {
+    const {shown, all}=visibleDates();
+    const more=shown.length<all.length?`<button type="button" class="btn ghost" data-act="more" style="width:100%;margin:4px 0 18px">更早的 ${all.length-shown.length} 天</button>`:'';
+    body.innerHTML=shown.map(dayHTML).join('')+more;
+  }
+  renderSettings();
+}
+function jumpJournal(ds){
+  if(!ds) return;
+  jFocus=ds;
+  renderJournal(true);
+  const el=document.getElementById('jday-'+ds);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function backToToday(){
+  jFocus=today();
+  const jp=document.getElementById('jJump'); if(jp) jp.value=today();
+  renderJournal(true);
+  window.scrollTo(0,0);
+}
+function openJournal(ds){
+  jFocus=ds;
+  const jp=document.getElementById('jJump'); if(jp) jp.value=ds;
+  document.querySelector('nav button[data-tab=journal]').click();
+  setTimeout(()=>{const el=document.getElementById('jday-'+ds); if(el) el.scrollIntoView({behavior:'smooth', block:'start'});}, 40);
+}
+function goFocus(date){
+  jFocus=date;
+  document.getElementById('jSearch').value='';
+  document.getElementById('jCol').value='';
+  document.getElementById('jJump').value=date;
+  renderJournal(true);
+  const el=document.getElementById('jday-'+date);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function onJClick(e){
+  const b=e.target.closest('[data-act]');
+  if(!b||!document.getElementById('panel-journal').contains(b)) return;
+  const act=b.dataset.act, date=b.dataset.date, col=b.dataset.col, id=b.dataset.id;
+  if(act==='chip'){
+    jClosed.delete(date+'|'+col); jOpen.add(date+'|'+col); renderDay(date);
+    const root=document.getElementById('jday-'+date);
+    const inp=root&&root.querySelector(`input[data-col="${col}"]`);
+    if(inp) inp.focus();
+  }
+  if(act==='close'){jOpen.delete(date+'|'+col); jClosed.add(date+'|'+col); renderDay(date);}
+  if(act==='check'){const bl=patchBlock(date,col,id,b=>{b.done=!b.done;}); if(bl) renderDay(date);}
+  if(act==='star'){
+    const bl=patchBlock(date,col,id,b=>{b.star=!b.star;});
+    if(bl){syncMaxim(bl, date, bl.star&&!!(bl.text||'').trim()); renderDay(date); renderChrome();
+      if(bl.star) toast('已收进原则库');}
+  }
+  if(act==='delblock') deleteBlock(date, col, id);
+  if(act==='upgrade'){
+    const bl=(((journalOf(date).blocks||{})[col])||[]).find(x=>x.id===id);
+    upgradeToDecision(date, bl?bl.text:'');
+  }
+  if(act==='focus') goFocus(date);
+  if(act==='open-dec') editDecision(id);
+  if(act==='open-note') editNote(id);
+  if(act==='mood'){const rec=journalOf(date); const n=+b.dataset.n; rec.mood=rec.mood===n?null:n; putJournal(rec); renderDay(date);}
+  if(act==='emotion'){const rec=journalOf(date); const n=+b.dataset.n; rec.emotion=rec.emotion===n?null:n; putJournal(rec); renderDay(date); renderChrome();}
+  if(act==='stag'){
+    const rec=journalOf(date); const tag=b.dataset.tag;
+    rec.emotionTags=rec.emotionTags||[];
+    rec.emotionTags=rec.emotionTags.includes(tag)?rec.emotionTags.filter(t=>t!==tag):rec.emotionTags.concat(tag);
+    putJournal(rec); renderDay(date);
+  }
+  if(act==='tag'){document.getElementById('jSearch').value='#'+b.dataset.tag; renderJournal(true);}
+  if(act==='todo') toggleTodo(id);
+  if(act==='deltodo') deleteTodo(id);
+  if(act==='maxim-next'){jMaximShift++; renderChrome();}
+  if(act==='maxim-all'){jShowMaxims=!jShowMaxims; renderChrome();}
+  if(act==='delmaxim') deleteMaxim(id);
+  if(act==='more'){jLimit+=30; renderJournal(true);}
+  if(act==='colup'||act==='coldown'||act==='coldel'){
+    const list=cols(); const i=+b.dataset.i;
+    if(act==='colup'&&i>0){const x=list[i-1]; list[i-1]=list[i]; list[i]=x;}
+    if(act==='coldown'&&i<list.length-1){const x=list[i+1]; list[i+1]=list[i]; list[i]=x;}
+    if(act==='coldel'&&list[i]&&list[i].custom) list.splice(i,1);
+    saveCols(list); renderJournal(true);
+  }
+}
+function onJInput(e){
+  const t=e.target;
+  if(t.classList.contains('blk-in')&&t.dataset.id){
+    const rec=journalOf(t.dataset.date);
+    const b=(((rec.blocks||{})[t.dataset.col])||[]).find(x=>x.id===t.dataset.id);
+    if(!b) return;
+    b.text=t.value; b.up=Date.now();
+    if(b.star&&(t.value||'').trim()) syncMaxim(b, t.dataset.date, true);
+    putJournal(rec, {keep:t.dataset.id});
+    const box=t.parentElement.querySelector('.btags');
+    if(box) box.innerHTML=tagHTML(t.value);
+  }
+  if(t.dataset.act==='summary'){const rec=journalOf(t.dataset.date); rec.summary=t.value; putJournal(rec);}
+  if(t.dataset.act==='emonote'){const rec=journalOf(t.dataset.date); rec.emotionNote=t.value; putJournal(rec);}
+}
+function onJKey(e){
+  const t=e.target;
+  if(e.isComposing) return;
+  if(e.key==='Enter'&&t.classList&&t.classList.contains('blk-in')&&t.dataset.col&&!t.dataset.act){
+    e.preventDefault();
+    const text=(t.value||'').trim();
+    if(t.dataset.id){ if(text) addBlock(t.dataset.date, t.dataset.col, '', t.dataset.id); }
+    else if(text) addBlock(t.dataset.date, t.dataset.col, text);
+  }
+  if(e.key==='Backspace'&&t.dataset&&t.dataset.id&&t.classList.contains('blk-in')&&!t.value){
+    e.preventDefault();
+    const rec=journalOf(t.dataset.date);
+    const list=((rec.blocks||{})[t.dataset.col])||[];
+    const i=list.findIndex(x=>x.id===t.dataset.id);
+    const prev=i>0?list[i-1]:null;
+    deleteBlock(t.dataset.date, t.dataset.col, t.dataset.id);
+    if(prev){const inp=document.getElementById('bi-'+prev.id); if(inp) inp.focus();}
+  }
+  if(e.key==='Enter'&&t.dataset.act==='newtodo'){
+    e.preventDefault();
+    const text=t.value.trim(); if(!text) return;
+    addTodo(t.dataset.date, text);
+  }
+}
+function onJChange(e){
+  const t=e.target; if(!t.dataset||t.dataset.i==null||t.dataset.i==='') return;
+  const list=cols(); const i=+t.dataset.i; if(!list[i]) return;
+  if(t.dataset.act==='colname') list[i].name=t.value.trim()||list[i].name;
+  else if(t.dataset.act==='colgroup') list[i].group=t.value;
+  else if(t.dataset.act==='colhide') list[i].hidden=t.checked;
+  else if(t.dataset.act==='coltrade') list[i].tradeDayOnly=t.checked;
+  else return;
+  saveCols(list); renderJournal(true);
+}
+function renderSettings(){
+  const el=document.getElementById('jSettings'); if(!el) return;
+  if(!jSettingsOpen){el.innerHTML=''; return;}
+  const list=cols();
+  const groups=['市场','工作','个人','总结'];
+  const rows=list.map((c,i)=>`<div class="jset-row">
+      <span>${c.icon}</span>
+      <input type="text" value="${esc(c.name)}" data-act="colname" data-i="${i}">
+      <select data-act="colgroup" data-i="${i}">${groups.map(g=>`<option ${g===c.group?'selected':''}>${g}</option>`).join('')}</select>
+      <label style="font-size:12px;color:var(--muted)"><input type="checkbox" data-act="colhide" data-i="${i}" ${c.hidden?'checked':''}> 隐藏</label>
+      <label style="font-size:12px;color:var(--muted)"><input type="checkbox" data-act="coltrade" data-i="${i}" ${c.tradeDayOnly?'checked':''}> 仅交易日</label>
+      <span>
+        <button type="button" class="iconbtn" data-act="colup" data-i="${i}">↑</button>
+        <button type="button" class="iconbtn" data-act="coldown" data-i="${i}">↓</button>
+        ${c.custom?`<button type="button" class="iconbtn" data-act="coldel" data-i="${i}">✕</button>`:''}
+      </span>
+    </div>`).join('');
+  const colOpts=list.filter(c=>c.kind==='blocks'||c.kind==='ops'||c.kind==='todo').map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  el.innerHTML=`<div class="card"><h2>栏目</h2>
+    <p class="hint">可以改名、排序、隐藏，也会同步到别的设备。内置栏目只能藏起来，自己加的可以删。已经写过的内容不会丢。</p>
+    ${rows}
+    <div class="toolbar" style="margin-top:12px">
+      <input type="text" id="jNewCol" placeholder="新栏目名称" style="flex:1;min-width:120px">
+      <button type="button" class="btn small" onclick="addColumn()">添加</button>
+      <button type="button" class="btn small ghost" onclick="resetColumns()">恢复默认</button>
+    </div>
+    <h3>把旧笔记贴进来</h3>
+    <p class="hint">一行变成一条。有道云笔记导出成纯文本后，可以整段贴在这里。</p>
+    <div class="row">
+      <div><label>放到哪一天</label><input type="date" id="jImpDate" value="${focusDate()}"></div>
+      <div><label>放进哪一栏</label><select id="jImpCol">${colOpts}</select></div>
+    </div>
+    <textarea id="jImpText" placeholder="一行一条"></textarea>
+    <button type="button" class="btn small" onclick="importLines()">导入这些行</button>
+  </div>`;
+}
+function toggleJSettings(){jSettingsOpen=!jSettingsOpen; renderSettings();}
+function addColumn(){
+  const name=(document.getElementById('jNewCol').value||'').trim();
+  if(!name){toast('先写栏目名称'); return;}
+  const list=cols();
+  list.push({id:'c'+Date.now(), group:'个人', icon:'✏️', name, kind:'blocks', tradeDayOnly:false, ph:'', hidden:false, custom:true});
+  saveCols(list); renderJournal(true); toast('栏目已加上');
+}
+function resetColumns(){
+  if(!confirm('恢复成最初的栏目？已经写过的内容还在。')) return;
+  saveCols(COL_SEED.map(c=>({...c})));
+  renderJournal(true);
+}
+function importLines(){
+  const date=document.getElementById('jImpDate').value;
+  const col=document.getElementById('jImpCol').value;
+  const lines=(document.getElementById('jImpText').value||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(!date||!lines.length){toast('先选日期，再贴上至少一行'); return;}
+  const c=cols().find(x=>x.id===col);
+  if(c&&c.kind==='todo'){
+    const arr=load(K_TODO);
+    lines.forEach((line,i)=>arr.unshift({id:'t'+(Date.now()+i), type:'todo', text:line, done:false, created:date, doneAt:'', date, up:Date.now()+i}));
+    save(K_TODO, arr); scheduleSync();
+  }else{
+    const rec=journalOf(date);
+    rec.blocks=rec.blocks||{};
+    const list=rec.blocks[col]||(rec.blocks[col]=[]);
+    lines.forEach((line,i)=>list.push({id:'b'+(Date.now()+i), text:line, done:false, star:false, up:Date.now()+i}));
+    putJournal(rec);
+  }
+  jFocus=date;
+  renderJournal(true);
+  toast('已导入 '+lines.length+' 条');
+}
+function exportJournal(span){
+  const anchor=focusDate();
+  let start, end;
+  if(span==='week'){
+    const d=new Date(anchor+'T12:00:00');
+    d.setDate(d.getDate()-((d.getDay()+6)%7));
+    start=fmtDate(d); end=shiftDate(start,6);
+  }else{start=anchor.slice(0,7)+'-01'; end=fmtDate(new Date(+anchor.slice(0,4), +anchor.slice(5,7), 0));}
+  const dates=[];
+  for(let d=start; d<=end; d=shiftDate(d,1)){
+    const rec=journalOf(d);
+    const has=journalHasContent(rec)||load(K_D).some(x=>x.date===d)||load(K_N).some(x=>x.date===d)||load(K_TODO).some(t=>t.created===d||t.doneAt===d);
+    if(has) dates.push(d);
+    if(dates.length>45) break;
+  }
+  if(!dates.length){toast('这段时间还没有可导出的记录'); return;}
+  const title=span==='week'?'周记':'月记';
+  let md=`# ${start} ~ ${end} ${title}\n\n`;
+  dates.forEach(ds=>{
+    const rec=journalOf(ds);
+    md+=`## ${ds}\n\n`;
+    if(rec.marketSnap){
+      const s=rec.marketSnap;
+      md+=`- 走势：${(s.indices||[]).map(i=>`${i.name} ${i.pct>0?'+':''}${i.pct}%`).join('，')||'—'}\n`;
+      md+=`- 利率：10Y ${s.y10??'—'}${s.dy10!=null?`（${s.dy10>0?'+':''}${s.dy10}bp）`:''}，30Y ${s.y30??'—'}${s.dy30!=null?`（${s.dy30>0?'+':''}${s.dy30}bp）`:''}\n`;
+      if((s.up||[]).length) md+=`- 领涨：${s.up.map(x=>`${x.n} ${x.p}%`).join('、')} ｜ 领跌：${(s.down||[]).map(x=>`${x.n} ${x.p}%`).join('、')}\n`;
+      if(s.compass) md+=`- 罗盘：${s.compass}\n`;
+    }
+    if(rec.emotion||(rec.emotionNote||'').trim()) md+=`- 情绪：${rec.emotion||'—'}/5 ${rec.emotionNote||''} ${(rec.emotionTags||[]).join(' ')}\n`;
+    cols().forEach(c=>{
+      if(c.kind!=='blocks'&&c.kind!=='ops') return;
+      const lines=((rec.blocks||{})[c.id]||[]).map(b=>b.text).filter(x=>(x||'').trim());
+      if(lines.length) md+=`\n### ${c.name}\n`+lines.map(x=>`- ${x}`).join('\n')+'\n';
+    });
+    const tds=load(K_TODO).filter(t=>t.created===ds||t.doneAt===ds);
+    if(tds.length) md+=`\n### 待办\n`+tds.map(t=>`- [${t.done?'x':' '}] ${t.text}`).join('\n')+'\n';
+    if((rec.summary||'').trim()||rec.mood) md+=`\n> ${rec.summary||''}${rec.mood?'（心情 '+MOODS[rec.mood-1]+'）':''}\n`;
+    const decs=load(K_D).filter(x=>x.date===ds);
+    if(decs.length) md+=`\n### 正式决策\n`+decs.map(x=>`- ${x.action} ${x.stock}：${x.trigger||x.logic||''}`).join('\n')+'\n';
+    md+='\n';
+  });
+  download(`${title}_${start}.md`, md, 'text/markdown');
+  toast('已导出 Markdown');
+}
+function openQuick(){
+  const list=cols().filter(c=>(c.kind==='blocks'||c.kind==='ops'||c.kind==='todo')&&!c.hidden);
+  if(!list.some(c=>c.id===jQuickCol)&&list[0]) jQuickCol=list[0].id;
+  document.getElementById('jQuickCols').innerHTML=list.map(c=>`<button type="button" class="jchip ${c.id===jQuickCol?'on':''}" data-act="qcol" data-col="${c.id}">${c.icon} ${esc(c.name)}</button>`).join('');
+  document.getElementById('jQuick').classList.add('show');
+  setTimeout(()=>document.getElementById('jQuickIn').focus(), 30);
+}
+function closeQuick(){const q=document.getElementById('jQuick'); if(q) q.classList.remove('show');}
+function quickAdd(){
+  const text=(document.getElementById('jQuickIn').value||'').trim();
+  if(!text) return;
+  const c=cols().find(x=>x.id===jQuickCol);
+  document.getElementById('jQuickIn').value='';
+  if(c&&c.kind==='todo') addTodo(today(), text);
+  else addBlock(today(), jQuickCol, text);
+  toast('已记到今天');
+}
+function normalizeJournal(r, del){
+  const blocks={};
+  Object.entries(r.blocks||{}).forEach(([k,list])=>{
+    const kept=(list||[]).filter(b=>b&&b.id&&!(del&&del[b.id])&&(b.text||'').trim());
+    if(kept.length) blocks[k]=kept;
+  });
+  return {
+    id:r.id||r.date, type:'journal', date:r.date||r.id, up:r.up||0,
+    mood:r.mood||null, summary:r.summary||'', emotion:r.emotion||null,
+    emotionNote:r.emotionNote||'', emotionTags:r.emotionTags||[],
+    marketSnap:r.marketSnap||null, blocks
+  };
+}
+function mergeOneJournal(a, b, del){
+  a=normalizeJournal(a, del); b=normalizeJournal(b, del);
+  const win=(a.up||0)>=(b.up||0)?a:b, lose=win===a?b:a;
+  const blocks={};
+  new Set([...Object.keys(a.blocks), ...Object.keys(b.blocks)]).forEach(k=>{
+    const mm=new Map(); const order=[];
+    const consume=list=>{(list||[]).forEach(bl=>{
+      const p=mm.get(bl.id);
+      if(!p){mm.set(bl.id, bl); order.push(bl.id);}
+      else if((bl.up||0)>=(p.up||0)) mm.set(bl.id, bl);
+    });};
+    consume(win.blocks[k]); consume(lose.blocks[k]);
+    const list=order.map(id=>mm.get(id)).filter(bl=>bl&&(bl.text||'').trim()&&!(del&&del[bl.id]));
+    if(list.length) blocks[k]=list;
+  });
+  const pick=()=>{
+    if(a.marketSnap&&b.marketSnap){
+      const first=(a.marketSnap.filledAt||0)<=(b.marketSnap.filledAt||0)?a.marketSnap:b.marketSnap;
+      const other=first===a.marketSnap?b.marketSnap:a.marketSnap;
+      const s={...first};
+      if(s.dy10==null&&other.dy10!=null) s.dy10=other.dy10;
+      if(s.dy30==null&&other.dy30!=null) s.dy30=other.dy30;
+      return s;
+    }
+    return a.marketSnap||b.marketSnap||null;
+  };
+  const filled=v=>!(v==null||v===''||(Array.isArray(v)&&!v.length));
+  const field=(ka,kb)=>filled(ka)&&!filled(kb)?ka:filled(kb)&&!filled(ka)?kb:((a.up||0)>=(b.up||0)?ka:kb);
+  return {
+    id:win.id, type:'journal', date:win.date, up:Math.max(a.up||0, b.up||0),
+    mood:field(a.mood, b.mood), summary:field(a.summary, b.summary)||'',
+    emotion:field(a.emotion, b.emotion), emotionNote:field(a.emotionNote, b.emotionNote)||'',
+    emotionTags:field(a.emotionTags, b.emotionTags)||[],
+    marketSnap:pick(), blocks
+  };
+}
+function mergeJournals(localArr, remoteArr, del){
+  const m=new Map();
+  const put=r=>{
+    if(!r) return;
+    const id=r.id||r.date; if(!id) return;
+    r={...r, id};
+    const prev=m.get(id);
+    m.set(id, prev?mergeOneJournal(prev, r, del):normalizeJournal(r, del));
+  };
+  (remoteArr||[]).forEach(put); (localArr||[]).forEach(put);
+  return [...m.values()].filter(r=>!(del[r.id]&&del[r.id]>=(r.up||0))&&journalHasContent(r))
+    .sort((a,b)=>b.date.localeCompare(a.date));
+}
+
 /* 启动时自动拉取；切回页面时（手机/电脑来回切换）也轻量同步 */
+document.getElementById('panel-journal').addEventListener('click', onJClick);
+document.getElementById('panel-journal').addEventListener('input', onJInput);
+document.getElementById('panel-journal').addEventListener('keydown', onJKey);
+document.getElementById('panel-journal').addEventListener('change', onJChange);
+document.getElementById('jQuick').addEventListener('click', e=>{
+  const b=e.target.closest('[data-act=qcol]');
+  if(!b) return;
+  jQuickCol=b.dataset.col; openQuick();
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){closeQuick(); return;}
+  const tag=document.activeElement&&document.activeElement.tagName;
+  if(/INPUT|TEXTAREA|SELECT/.test(tag||'')) return;
+  if(e.key==='n'||e.key==='N'){e.preventDefault(); openQuick();}
+});
+document.getElementById('jJump').value=today();
+renderJournal(true);
+
 if(cfg()){syncNow(false);}else{setChip('off');}
 let lastFocus=0;
 window.addEventListener('focus',()=>{
