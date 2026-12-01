@@ -105,16 +105,16 @@
   .jday{background:transparent; border:none; padding:0 0 32px; margin:0;}
   .jdate{font-size:13px; font-weight:normal; color:#b0aa9e; letter-spacing:1px; margin-bottom:6px;}
   .jdate small{margin-left:8px; letter-spacing:0;}
-  #panel-journal textarea.jpaper{
-    display:block; width:100%; box-sizing:border-box; margin:0; padding:0;
-    border:none; border-radius:0; outline:none; resize:none; overflow:hidden;
-    background:transparent; color:var(--ink); font-family:inherit;
-    font-size:17px; line-height:1.85; min-height:46vh;
-    white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word;
-    caret-color:var(--ink);
+  #panel-journal .jpaper, #panel-journal .jpaper-read{
+    display:block; width:100%; max-width:100%; min-width:0; box-sizing:border-box;
+    margin:0; padding:0; border:none; outline:none; background:transparent; color:var(--ink);
+    font-family:inherit; font-size:17px; line-height:1.85; min-height:1.85em;
+    white-space:pre-wrap; overflow-wrap:anywhere; word-wrap:break-word; word-break:break-word;
+    overflow:visible; caret-color:var(--ink);
   }
-  #panel-journal textarea.jpaper:focus{border:none; outline:none; background:transparent; box-shadow:none;}
-  .jpaper-read{font-size:17px; line-height:1.85; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; cursor:text; min-height:1.85em;}
+  #panel-journal .jpaper{min-height:46vh;}
+  #panel-journal .jpaper:focus{outline:none;}
+  #panel-journal .jpaper-read{cursor:text;}
   .jearlier{display:block; margin:4px 0 0; padding:0; border:none; background:none; color:#b0aa9e;
     font-family:inherit; font-size:13px; cursor:pointer;}
   @media(max-width:600px){
@@ -122,7 +122,7 @@
     header h1{font-size:22px;}
     .card{padding:14px;}
     #panel-journal{padding:22px 18px 28vh;}
-    #panel-journal textarea.jpaper{font-size:17px; min-height:38vh;}
+    #panel-journal .jpaper{font-size:17px; min-height:38vh;}
     nav button{font-size:13px; padding:6px 10px;}
   }
 </style>
@@ -1640,13 +1640,17 @@ function pageLines(rec){
 function paperText(rec){
   return pageLines(rec).map(b=>b.text||'').join('\n');
 }
+function paperHTML(text){
+  if(!text) return '<br>';
+  return text.split('\n').map(esc).join('<br>');
+}
 function dayHTML(date){
   const rec=journalOf(date);
   const edit=isEdit(date);
-  const text=paperText(rec);
+  const html=paperHTML(paperText(rec));
   const body=edit
-    ? `<textarea class="jpaper" data-date="${date}" rows="1">${esc(text)}</textarea>`
-    : `<div class="jpaper-read">${esc(text)}</div>`;
+    ? `<div class="jpaper" contenteditable="true" role="textbox" aria-multiline="true" data-date="${date}" spellcheck="true">${html}</div>`
+    : `<div class="jpaper-read">${html}</div>`;
   const act=edit?'':` data-act="focus" data-date="${date}"`;
   return `<article class="jday${edit?' edit':''}" id="jday-${date}"${act}><div class="jdate">${dateLabel(date)}</div>${body}</article>`;
 }
@@ -1791,7 +1795,7 @@ function ensureColSelect(){
 }
 function journalTyping(){
   const a=document.activeElement;
-  if(!a||a.tagName!=='TEXTAREA') return false;
+  if(!a||!a.isContentEditable) return false;
   const body=document.getElementById('jBody');
   return !!(body&&body.contains(a));
 }
@@ -1799,25 +1803,23 @@ function renderDay(date){
   const el=document.getElementById('jday-'+date);
   if(!el){renderJournal(true); return;}
   el.outerHTML=dayHTML(date);
-  const ta=document.querySelector('#jday-'+date+' textarea.jpaper');
-  if(ta) fitPaper(ta);
 }
-function fitPaper(el){
+function focusPaper(el){
   if(!el) return;
-  el.style.height='0px';
-  el.style.height=Math.max(el.scrollHeight, el.clientHeight)+'px';
+  el.focus();
+  const sel=window.getSelection(); if(!sel) return;
+  const range=document.createRange();
+  range.selectNodeContents(el);
+  range.collapse(false);
+  sel.removeAllRanges();
+  sel.addRange(range);
 }
 function focusBlank(){
   const panel=document.getElementById('panel-journal');
   if(!panel||!panel.classList.contains('show')) return;
   const a=document.activeElement;
-  if(a&&a!==document.body&&/^(INPUT|TEXTAREA)$/.test(a.tagName||'')) return;
-  const ta=document.querySelector('#jday-'+focusDate()+' textarea.jpaper');
-  if(!ta) return;
-  fitPaper(ta);
-  ta.focus();
-  const n=ta.value.length;
-  try{ta.setSelectionRange(n,n);}catch(e){}
+  if(a&&a.isContentEditable) return;
+  focusPaper(document.querySelector('#jday-'+focusDate()+' .jpaper'));
 }
 function renderJournal(force){
   if(!force && journalTyping()) return;
@@ -1825,7 +1827,6 @@ function renderJournal(force){
   const {shown, all}=visibleDates();
   const more=shown.length<all.length?`<button type="button" class="jearlier" data-act="more">更早</button>`:'';
   body.innerHTML=shown.map(dayHTML).join('')+more;
-  document.querySelectorAll('#jBody textarea.jpaper').forEach(fitPaper);
 }
 function openJournal(ds){
   jFocus=ds;
@@ -1835,8 +1836,7 @@ function openJournal(ds){
 function goFocus(date){
   jFocus=date;
   renderJournal(true);
-  const ta=document.querySelector('#jday-'+date+' textarea.jpaper');
-  if(ta){fitPaper(ta); ta.focus(); const n=ta.value.length; try{ta.setSelectionRange(n,n);}catch(e){}}
+  focusPaper(document.querySelector('#jday-'+date+' .jpaper'));
   const el=document.getElementById('jday-'+date);
   if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
 }
@@ -1846,10 +1846,15 @@ function onJClick(e){
   if(b.dataset.act==='focus') goFocus(b.dataset.date);
   if(b.dataset.act==='more'){jLimit+=30; renderJournal(true);}
 }
+function readPaper(el){
+  let t=(el.innerText||'').replace(/\r\n/g,'\n').replace(/\u00a0/g,' ');
+  if(t.endsWith('\n')) t=t.slice(0,-1);
+  return t;
+}
 function savePaper(ta){
   if(!ta||!ta.classList||!ta.classList.contains('jpaper')) return;
   const date=ta.dataset.date; if(!date) return;
-  const text=(ta.value||'').replace(/\r\n/g,'\n');
+  const text=readPaper(ta);
   const rec=journalOf(date);
   const prev=pageLines(rec);
   if(prev.length===1&&prev[0].col===PAGE&&prev[0].text===text&&Object.keys(rec.blocks||{}).every(k=>k===PAGE)) return;
@@ -1869,38 +1874,30 @@ function savePaper(ta){
   rec.blocks[PAGE]=[{id, text, done:false, star:false, up:Date.now()}];
   putJournal(rec, {keep:id});
 }
-function caretTop(ta){
-  const s=getComputedStyle(ta);
-  const div=document.createElement('div');
-  div.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;';
-  div.style.width=s.width; div.style.font=s.font; div.style.lineHeight=s.lineHeight; div.style.padding=s.padding;
-  const pos=ta.selectionStart||0;
-  div.textContent=ta.value.slice(0,pos);
-  const mark=document.createElement('span');
-  mark.textContent=ta.value.slice(pos,pos+1)||' ';
-  div.appendChild(mark);
-  document.body.appendChild(div);
-  const y=mark.offsetTop, h=mark.offsetHeight||parseFloat(s.lineHeight)||28;
-  document.body.removeChild(div);
-  return {y,h};
-}
-function keepCaretVisible(ta){
+function keepCaretVisible(){
   const vv=window.visualViewport; if(!vv) return;
-  const c=caretTop(ta);
-  const top=ta.getBoundingClientRect().top+c.y;
-  const bottom=top+c.h;
-  if(bottom>vv.height-16) window.scrollBy(0, bottom-vv.height+28);
-  else if(top<8) window.scrollBy(0, top-20);
+  const sel=window.getSelection(); if(!sel||!sel.rangeCount) return;
+  const r=sel.getRangeAt(0).getBoundingClientRect();
+  if(!r||(!r.height&&!r.width)) return;
+  if(r.bottom>vv.height-16) window.scrollBy(0, r.bottom-vv.height+28);
+  else if(r.top<8) window.scrollBy(0, r.top-20);
 }
 function flushJournal(){
-  document.querySelectorAll('#jBody textarea.jpaper').forEach(savePaper);
+  document.querySelectorAll('#jBody .jpaper').forEach(savePaper);
 }
 function onJInput(e){
-  const t=e.target;
-  if(!t.classList||!t.classList.contains('jpaper')) return;
-  fitPaper(t);
+  const t=e.target&&e.target.closest?e.target.closest('.jpaper'):null;
+  if(!t) return;
   savePaper(t);
-  if(!e.isComposing) keepCaretVisible(t);
+  if(!e.isComposing) keepCaretVisible();
+}
+function onJPaste(e){
+  const t=e.target&&e.target.closest?e.target.closest('.jpaper'):null;
+  if(!t) return;
+  e.preventDefault();
+  const text=(e.clipboardData||window.clipboardData).getData('text/plain')||'';
+  if(document.execCommand) document.execCommand('insertText', false, text);
+  savePaper(t);
 }
 function onJChange(e){
   const t=e.target; if(!t.dataset||t.dataset.i==null||t.dataset.i==='') return;
@@ -2109,11 +2106,14 @@ function mergeJournals(localArr, remoteArr, del){
 /* 启动时自动拉取；切回页面时（手机/电脑来回切换）也轻量同步 */
 document.getElementById('panel-journal').addEventListener('click', onJClick);
 document.getElementById('panel-journal').addEventListener('input', onJInput);
+document.getElementById('panel-journal').addEventListener('paste', onJPaste);
 document.getElementById('panel-journal').addEventListener('compositionend', e=>{
-  if(e.target&&e.target.classList&&e.target.classList.contains('jpaper')){fitPaper(e.target); savePaper(e.target);}
+  const t=e.target&&e.target.closest?e.target.closest('.jpaper'):null;
+  if(t) savePaper(t);
 });
 document.getElementById('panel-journal').addEventListener('focusout', e=>{
-  if(e.target&&e.target.classList&&e.target.classList.contains('jpaper')) savePaper(e.target);
+  const t=e.target&&e.target.closest?e.target.closest('.jpaper'):null;
+  if(t) savePaper(t);
 });
 renderJournal(true);
 focusBlank();
